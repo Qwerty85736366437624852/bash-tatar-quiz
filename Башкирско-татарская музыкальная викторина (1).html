@@ -1,0 +1,2774 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Угадай песню — Башкирская и татарская эстрада</title>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Google Fonts: PT Serif (400, 700, 400 italic) & PT Sans (400, 700) с полной поддержкой башкирских и татарских букв -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F3E9D6',
+            card: '#F8F1E3',
+            ink: '#26211C',
+            stroke: '#2B2520',
+            terracotta: '#B85A3A',
+            pine: '#2E4A3E',
+            ochre: '#E4A84B',
+          },
+          fontFamily: {
+            serif: ['"PT Serif"', 'Georgia', 'serif'],
+            sans: ['"PT Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-paper: #F3E9D6;
+      --bg-card: #F8F1E3;
+      --text-ink: #26211C;
+      --border-stroke: #2B2520;
+      --accent-terracotta: #B85A3A;
+      --accent-pine: #2E4A3E;
+      --accent-ochre: #E4A84B;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #E7DAC2;
+      color: var(--text-ink);
+      font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    /* Тёплая бумага с лёгкой зернистой текстурой и винтажной виньеткой */
+    .paper-surface {
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 250, 240, 0.48) 0%, rgba(243, 233, 214, 0) 65%),
+        radial-gradient(ellipse at 50% 100%, rgba(184, 152, 110, 0.14) 0%, rgba(243, 233, 214, 0) 60%);
+      position: relative;
+    }
+
+    .paper-surface::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Винтажная карточка и кнопка: #F8F1E3, обводка 1.5px solid #2B2520, плотная тень снизу */
+    .vintage-btn {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-stroke);
+      box-shadow: 0 3px 0 rgba(43, 37, 32, 0.18), 0 4px 10px rgba(43, 37, 32, 0.07);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .vintage-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(43, 37, 32, 0.2);
+    }
+
+    .vintage-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-stroke);
+      box-shadow: 0 3px 0 rgba(43, 37, 32, 0.14), 0 6px 14px rgba(43, 37, 32, 0.06);
+    }
+
+    .vintage-terracotta-btn {
+      background-color: var(--accent-terracotta);
+      color: var(--bg-card);
+      border: 1.5px solid #8C3F26;
+      box-shadow: 0 3px 0 rgba(95, 40, 22, 0.35), 0 5px 12px rgba(184, 90, 58, 0.22);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+
+    .vintage-terracotta-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(95, 40, 22, 0.35);
+    }
+
+    /* Состояния кнопок ответа после выбора */
+    .answer-correct {
+      background-color: var(--accent-pine) !important;
+      color: var(--bg-card) !important;
+      border-color: #1F352C !important;
+      box-shadow: 0 3px 0 rgba(31, 53, 44, 0.32) !important;
+    }
+
+    .answer-wrong {
+      background-color: var(--accent-terracotta) !important;
+      color: var(--bg-card) !important;
+      border-color: #8C3F26 !important;
+      box-shadow: 0 3px 0 rgba(140, 63, 38, 0.32) !important;
+    }
+
+    .answer-muted {
+      opacity: 0.62;
+    }
+
+    /* === ОТТЕНКИ ОБЛОЖКИ (применяются ТОЛЬКО к слою обложки, не затрагивая пластинку!) === */
+    /* Чистая зелёная классика */
+    .sleeve-layer-green {
+      background-color: #2E4A3E;
+    }
+    .sleeve-layer-green .sleeve-img {
+      filter: contrast(1.03) saturate(1.05);
+    }
+
+    /* Тёплая медовая охра (Эстрада 2000-х) */
+    .sleeve-layer-ochre {
+      background-color: #D89D3D;
+    }
+    .sleeve-layer-ochre .sleeve-img {
+      filter: sepia(0.95) saturate(2.1) hue-rotate(-4deg) brightness(1.36) contrast(0.96);
+    }
+    .sleeve-layer-ochre::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(235, 175, 72, 0.32), rgba(212, 146, 46, 0.24));
+      mix-blend-mode: color;
+      pointer-events: none;
+    }
+
+    /* Сочная тёплая терракота (Трек дня, Новое поколение) */
+    .sleeve-layer-terracotta {
+      background-color: #B85A3A;
+    }
+    .sleeve-layer-terracotta .sleeve-img {
+      filter: sepia(0.95) saturate(2.35) hue-rotate(-32deg) brightness(1.2) contrast(1.04);
+    }
+    .sleeve-layer-terracotta::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(198, 92, 54, 0.38), rgba(168, 72, 42, 0.28));
+      mix-blend-mode: color;
+      pointer-events: none;
+    }
+
+    /* Глубокий хвойно-изумрудный (Народные и этно) */
+    .sleeve-layer-folk {
+      background-color: #274438;
+    }
+    .sleeve-layer-folk .sleeve-img {
+      filter: hue-rotate(8deg) saturate(1.22) brightness(0.98) contrast(1.08);
+    }
+
+    /* Масштабирование локальных изображений, чтобы идеально обрезать чёрные поля исходников */
+    .sleeve-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.24);
+      transform-origin: center;
+    }
+
+    .vinyl-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.13);
+      transform-origin: center;
+    }
+
+    /* Фолбэк-пластинка, если локальный файл assets/vinyl.png не найден */
+    .vinyl-fallback-disc {
+      background:
+        radial-gradient(circle at 50% 50%, #191715 0% 34%, #2B2723 36%, #13110F 40%, #26221E 48%, #11100E 56%, #282420 65%, #12100E 74%, #24201C 84%, #100E0C 96%, #342F29 100%);
+    }
+
+    /* Фигурный кремовый баннер-лента поверх карточек эпох и "Трек дня" */
+    .ribbon-banner {
+      background-color: #F6ECD9;
+      clip-path: polygon(16px 0%, calc(100% - 16px) 0%, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0% 50%);
+      filter: drop-shadow(0 2px 3px rgba(38, 33, 28, 0.28));
+    }
+
+    .ribbon-banner-sm {
+      background-color: #F6ECD9;
+      clip-path: polygon(11px 0%, calc(100% - 11px) 0%, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0% 50%);
+      filter: drop-shadow(0 2px 2px rgba(38, 33, 28, 0.26));
+    }
+
+    /* Плавное вращение виниловой пластинки (CSS-анимация) */
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-spin {
+      animation: spinVinyl 4.6s linear infinite;
+      will-change: transform;
+    }
+
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+
+    /* Мини-эквалайзер для кнопки «Повтор» во время звучания */
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+
+    .eq-playing .eq-bar-1 { animation: eqBar 0.55s ease-in-out infinite; }
+    .eq-playing .eq-bar-2 { animation: eqBar 0.45s ease-in-out 0.15s infinite; }
+    .eq-playing .eq-bar-3 { animation: eqBar 0.6s ease-in-out 0.08s infinite; }
+
+    /* Плавное появление элементов */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.26s ease-out forwards;
+    }
+
+    /* Плавное изменение размера обложки после ответа */
+    .sleeve-stage {
+      transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1), height 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .safe-bottom {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="flex justify-center min-h-[100dvh]">
+
+  <!-- Основной контейнер мобильного приложения -->
+  <div id="app" class="paper-surface w-full max-w-[430px] min-h-[100dvh] flex flex-col relative shadow-[0_0_40px_rgba(38,33,28,0.16)] overflow-x-hidden">
+
+    <!-- ВЕРХНЯЯ ШАПКА -->
+    <header id="app-header" class="px-4 pt-3 pb-2 z-20 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <!-- SVG-орнамент (возврат на главную) -->
+        <button id="btn-home-ornament" type="button" aria-label="На главную" class="w-11 h-11 flex items-center justify-center rounded-lg active:scale-95 transition-transform focus:outline-none">
+          <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(32 32) rotate(45) translate(-32 -32)">
+              <path d="M24 10H40V22H35V15H29V22H24V10Z" fill="#B85A3A"/>
+              <path d="M24 54H40V42H35V49H29V42H24V54Z" fill="#B85A3A"/>
+              <path d="M10 24V40H22V35H15V29H22V24H10Z" fill="#2E4A3E"/>
+              <path d="M54 24V40H42V35H49V29H42V24H54Z" fill="#2E4A3E"/>
+              <rect x="25" y="25" width="14" height="14" stroke="#B85A3A" stroke-width="3" fill="#F3E9D6"/>
+              <rect x="29.5" y="29.5" width="5" height="5" fill="#2E4A3E"/>
+              <rect x="29.5" y="3" width="5" height="4" fill="#E4A84B"/>
+              <rect x="29.5" y="57" width="5" height="4" fill="#E4A84B"/>
+              <rect x="3" y="29.5" width="4" height="5" fill="#E4A84B"/>
+              <rect x="57" y="29.5" width="4" height="5" fill="#E4A84B"/>
+            </g>
+          </svg>
+        </button>
+
+        <!-- Переключатель языков РУ | БАШ | ТАТ -->
+        <div id="lang-switcher" role="group" aria-label="Язык интерфейса" class="inline-flex items-center bg-[#F8F1E3] border-[1.5px] border-[#2B2520] rounded-full p-[2px] shadow-[0_2px_0_rgba(43,37,32,0.12)]">
+          <button type="button" data-lang="ru" class="lang-btn px-3 py-1 rounded-full text-[13px] font-bold tracking-wide transition-colors">РУ</button>
+          <button type="button" data-lang="ba" class="lang-btn px-3 py-1 rounded-full text-[13px] font-bold tracking-wide transition-colors">БАШ</button>
+          <button type="button" data-lang="tt" class="lang-btn px-3 py-1 rounded-full text-[13px] font-bold tracking-wide transition-colors">ТАТ</button>
+        </div>
+
+        <!-- Счётчик очков -->
+        <button id="btn-score-pill" type="button" class="min-w-[74px] px-3.5 py-1.5 rounded-full bg-[#B85A3A] text-[#F8F1E3] font-serif font-bold text-[19px] leading-none text-center shadow-[0_2px_0_rgba(116,49,26,0.35)] active:scale-95 transition-transform">
+          <span id="header-score">0</span>
+        </button>
+      </div>
+
+      <!-- Тонкая хвойная линия под шапкой -->
+      <div class="mt-2 h-[1.5px] w-full bg-[#2E4A3E]/85"></div>
+    </header>
+
+    <!-- ОСНОВНАЯ ОБЛАСТЬ ЭКРАНОВ -->
+    <main id="screen-container" class="flex-1 px-4 pb-3 flex flex-col z-10"></main>
+
+    <!-- НИЖНЕЕ МЕНЮ (Играть | Рейтинг | Профиль) -->
+    <nav id="bottom-nav" class="sticky bottom-0 z-30 bg-[#F3E9D6]/95 backdrop-blur-[2px] border-t-[1.5px] border-[#2E4A3E]/70 px-3 pt-2 safe-bottom shrink-0">
+      <div class="grid grid-cols-3 items-center relative">
+        <button type="button" data-tab="play" class="nav-tab flex flex-col items-center justify-center py-1 gap-0.5 relative">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 5.2v13.6c0 .9.98 1.44 1.75.96l10.6-6.8a1.13 1.13 0 000-1.92L8.75 4.24C7.98 3.76 7 4.3 7 5.2z"/>
+          </svg>
+          <span class="nav-label text-[13px] font-bold leading-tight">Играть</span>
+          <span class="nav-underline h-[2.5px] w-16 rounded-full mt-1 transition-opacity"></span>
+        </button>
+
+        <button type="button" data-tab="leaderboard" class="nav-tab flex flex-col items-center justify-center py-1 gap-0.5 relative border-x border-[#2B2520]/30">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0011 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 003.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+          </svg>
+          <span class="nav-label text-[13px] font-bold leading-tight">Рейтинг</span>
+          <span class="nav-underline h-[2.5px] w-16 rounded-full mt-1 transition-opacity"></span>
+        </button>
+
+        <button type="button" data-tab="profile" class="nav-tab flex flex-col items-center justify-center py-1 gap-0.5 relative">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/>
+          </svg>
+          <span class="nav-label text-[13px] font-bold leading-tight">Профиль</span>
+          <span class="nav-underline h-[2.5px] w-16 rounded-full mt-1 transition-opacity"></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 max-w-[360px] w-max">
+      <div id="toast-inner" class="px-4 py-2 rounded-full bg-[#2E4A3E] text-[#F8F1E3] border-[1.5px] border-[#2B2520] text-sm font-bold shadow-lg"></div>
+    </div>
+
+    <!-- Кастомное модальное окно подтверждения -->
+    <div id="modal-overlay" class="fixed inset-0 z-50 bg-[#26211C]/50 hidden items-center justify-center p-5">
+      <div class="vintage-card rounded-2xl p-5 max-w-[340px] w-full animate-fade-up">
+        <h3 id="modal-title" class="font-serif font-bold text-xl text-center text-[#26211C]"></h3>
+        <p id="modal-desc" class="text-sm text-[#26211C]/80 text-center mt-2 leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-3 mt-5">
+          <button id="modal-cancel" type="button" class="vintage-btn rounded-xl py-2.5 text-sm font-bold text-[#26211C]"></button>
+          <button id="modal-confirm" type="button" class="vintage-terracotta-btn rounded-xl py-2.5 text-sm font-bold"></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         1. ПЕРЕВОДЫ ИНТЕРФЕЙСА (РУ / БАШ / ТАТ)
+         ========================================================================= */
+      const I18N = {
+        ru: {
+          appTitle: 'Угадай песню',
+          appSubtitle: 'Башкирской и татарской эстрады',
+          sec: 'сек',
+          dailyTitle: 'Трек дня',
+          dailySub: '3 песни • Общий вызов',
+          dailyDone: 'Пройдено сегодня',
+          eraClassic: 'Золотая\nклассика',
+          era2000: 'Эстрада\n2000-х',
+          eraNew: 'Новое\nпоколение',
+          eraFolk: 'Народные\nи этно',
+          silentModeBtn: 'Режим без звука (по тексту)',
+          navPlay: 'Играть',
+          navLeaderboard: 'Рейтинг',
+          navProfile: 'Профиль',
+          roundLabel: 'Раунд',
+          ofLabel: 'из',
+          replaySound: 'Повтор',
+          backBtn: 'Меню',
+          culturalCard: 'Культурная карточка',
+          instrumentsLabel: 'Инструменты',
+          wordOfDayLabel: 'Слово дня',
+          nextTrack: 'Следующий трек →',
+          showResults: 'Итоги раунда →',
+          timeUp: 'Время вышло',
+          correctToast: 'Верно!',
+          wrongToast: 'Не угадали',
+          silentTitle: 'Угадай слово',
+          silentSub: 'Режим без звука • По тексту песни',
+          silentHintBtn: 'Перевод строки',
+          summaryTitle: 'Раунд завершён!',
+          summaryEarned: 'Набрано очков',
+          summaryAccuracy: 'Угадано песен',
+          summaryWords: 'Слова этого раунда',
+          playAgain: 'Сыграть ещё',
+          toMenu: 'В главное меню',
+          lbTitle: 'Таблица лидеров',
+          lbGeneral: 'Общий топ',
+          lbCities: 'Топ городов',
+          lbPlayers: 'игроков',
+          lbYou: 'Вы',
+          profileTitle: 'Ваш профиль',
+          profileNameLabel: 'Имя игрока',
+          profileNamePlaceholder: 'Введите имя',
+          profileSave: 'Сохранить',
+          profileCityTitle: 'Ваш город',
+          profileCitySub: 'Ваши очки идут в зачёт выбранного города',
+          profileStatsScore: 'Всего очков',
+          profileStatsGames: 'Сыграно раундов',
+          profileStatsAcc: 'Точность',
+          profileStatsWords: 'Слов дня изучено',
+          profileDictTitle: 'Словарь «Слова дня»',
+          profileDictHint: 'Нажмите на слово, чтобы послушать мелодию',
+          profileDictEmpty: 'Сыграйте хотя бы один раунд, чтобы открыть первые башкирские и татарские слова.',
+          profileSoundLabel: 'Звук мелодий и эффектов',
+          profileResetBtn: 'Сбросить прогресс',
+          modalResetTitle: 'Сбросить прогресс?',
+          modalResetDesc: 'Ваши очки, статистика и открытый словарь будут обнулены. Город и язык сохранятся.',
+          modalCancel: 'Отмена',
+          modalConfirm: 'Сбросить',
+          toastCitySaved: 'Город сохранён:',
+          toastNameSaved: 'Имя обновлено',
+          toastResetDone: 'Прогресс сброшен',
+          defaultPlayerName: 'Меломан',
+          rankLabel: 'Звание',
+          ranks: ['Слушатель', 'Любитель моң', 'Знаток эстрады', 'Хранитель традиций'],
+        },
+        ba: {
+          appTitle: 'Йырҙы таны',
+          appSubtitle: 'Башҡорт һәм татар эстрадаһы',
+          sec: 'сек',
+          dailyTitle: 'Көн йыры',
+          dailySub: '3 йыр • Дөйөм һынау',
+          dailyDone: 'Бөгөн үтелде',
+          eraClassic: 'Алтын\nклассика',
+          era2000: '2000-селәр\nэстрадаһы',
+          eraNew: 'Яңы\nбыуын',
+          eraFolk: 'Халыҡ\nһәм этно',
+          silentModeBtn: 'Тауышһыҙ режим (текст буйынса)',
+          navPlay: 'Уйнарға',
+          navLeaderboard: 'Рейтинг',
+          navProfile: 'Профиль',
+          roundLabel: 'Раунд',
+          ofLabel: '/',
+          replaySound: 'Ҡабатлау',
+          backBtn: 'Меню',
+          culturalCard: 'Мәҙәни карточка',
+          instrumentsLabel: 'Ҡоралдар',
+          wordOfDayLabel: 'Көн һүҙе',
+          nextTrack: 'Киләһе йыр →',
+          showResults: 'Һөҙөмтәләр →',
+          timeUp: 'Ваҡыт бөттө',
+          correctToast: 'Дөрөҫ!',
+          wrongToast: 'Яңылыштығыҙ',
+          silentTitle: 'Һүҙҙе тап',
+          silentSub: 'Тауышһыҙ режим • Йыр тексы буйынса',
+          silentHintBtn: 'Юлдың тәржемәһе',
+          summaryTitle: 'Раунд тамам!',
+          summaryEarned: 'Йыйылған мәрәй',
+          summaryAccuracy: 'Дөрөҫ яуаптар',
+          summaryWords: 'Был раунд һүҙҙәре',
+          playAgain: 'Тағы уйнарға',
+          toMenu: 'Төп менюға',
+          lbTitle: 'Лидерҙар таҡтаһы',
+          lbGeneral: 'Дөйөм топ',
+          lbCities: 'Ҡалалар тобы',
+          lbPlayers: 'уйынсы',
+          lbYou: 'Һеҙ',
+          profileTitle: 'Һеҙҙең профиль',
+          profileNameLabel: 'Уйынсы исеме',
+          profileNamePlaceholder: 'Исемегеҙҙе яҙығыҙ',
+          profileSave: 'Һаҡларға',
+          profileCityTitle: 'Һеҙҙең ҡала',
+          profileCitySub: 'Мәрәйҙәрегеҙ һайланған ҡала иҫәбенә бара',
+          profileStatsScore: 'Барлыҡ мәрәй',
+          profileStatsGames: 'Уйналған раунд',
+          profileStatsAcc: 'Теүәллек',
+          profileStatsWords: 'Өйрәнелгән һүҙ',
+          profileDictTitle: '«Көн һүҙе» һүҙлеге',
+          profileDictHint: 'Көйҙө тыңлау өсөн һүҙгә баҫығыҙ',
+          profileDictEmpty: 'Тәүге башҡорт һәм татар һүҙҙәрен асыу өсөн бер раунд уйнап ҡарағыҙ.',
+          profileSoundLabel: 'Көй һәм тауыш эффекттары',
+          profileResetBtn: 'Һөҙөмтәләрҙе таҙартырға',
+          modalResetTitle: 'Прогресты юйырғамы?',
+          modalResetDesc: 'Мәрәйҙәр, статистика һәм һүҙлек таҙартыласаҡ. Ҡала һәм тел һаҡлана.',
+          modalCancel: 'Баш тартыу',
+          modalConfirm: 'Юйырға',
+          toastCitySaved: 'Ҡала һаҡланды:',
+          toastNameSaved: 'Исем яңыртылды',
+          toastResetDone: 'Прогресс таҙартылды',
+          defaultPlayerName: 'Моң һөйөүсе',
+          rankLabel: 'Дәрәжә',
+          ranks: ['Тыңлаусы', 'Моң һөйөүсе', 'Эстрада белгесе', 'Йола һаҡлаусы'],
+        },
+        tt: {
+          appTitle: 'Җырны таны',
+          appSubtitle: 'Башкорт һәм татар эстрадасы',
+          sec: 'сек',
+          dailyTitle: 'Көн җыры',
+          dailySub: '3 җыр • Гомуми сынау',
+          dailyDone: 'Бүген үтелде',
+          eraClassic: 'Алтын\nклассика',
+          era2000: '2000-нче\nеллар',
+          eraNew: 'Яңа\nбуын',
+          eraFolk: 'Халык\nһәм этно',
+          silentModeBtn: 'Тавышсыз режим (текст буенча)',
+          navPlay: 'Уйнарга',
+          navLeaderboard: 'Рейтинг',
+          navProfile: 'Профиль',
+          roundLabel: 'Раунд',
+          ofLabel: '/',
+          replaySound: 'Кабатлау',
+          backBtn: 'Меню',
+          culturalCard: 'Мәдәни карточка',
+          instrumentsLabel: 'Кораллар',
+          wordOfDayLabel: 'Көн сүзе',
+          nextTrack: 'Киләсе җыр →',
+          showResults: 'Нәтиҗәләр →',
+          timeUp: 'Вакыт бетте',
+          correctToast: 'Дөрес!',
+          wrongToast: 'Ялгыштыгыз',
+          silentTitle: 'Сүзне тап',
+          silentSub: 'Тавышсыз режим • Җыр тексты буенча',
+          silentHintBtn: 'Юлның тәрҗемәсе',
+          summaryTitle: 'Раунд тәмам!',
+          summaryEarned: 'Җыелган балл',
+          summaryAccuracy: 'Дөрес җаваплар',
+          summaryWords: 'Бу раунд сүзләре',
+          playAgain: 'Тагын уйнарга',
+          toMenu: 'Төп менюга',
+          lbTitle: 'Лидерлар таблицасы',
+          lbGeneral: 'Гомуми топ',
+          lbCities: 'Шәһәрләр тобы',
+          lbPlayers: 'уенчы',
+          lbYou: 'Сез',
+          profileTitle: 'Сезнең профиль',
+          profileNameLabel: 'Уенчы исеме',
+          profileNamePlaceholder: 'Исемегезне языгыз',
+          profileSave: 'Сакларга',
+          profileCityTitle: 'Сезнең шәһәр',
+          profileCitySub: 'Балларыгыз сайланган шәһәр исәбенә керә',
+          profileStatsScore: 'Барлык балл',
+          profileStatsGames: 'Уйналган раунд',
+          profileStatsAcc: 'Төгәллек',
+          profileStatsWords: 'Өйрәнелгән сүз',
+          profileDictTitle: '«Көн сүзе» сүзлеге',
+          profileDictHint: 'Көйне тыңлау өчен сүзгә басыгыз',
+          profileDictEmpty: 'Беренче башкорт һәм татар сүзләрен ачу өчен бер раунд уйнап карагыз.',
+          profileSoundLabel: 'Көй һәм тавыш эффектлары',
+          profileResetBtn: 'Нәтиҗәләрне бетерергә',
+          modalResetTitle: 'Прогрессны бетерергәме?',
+          modalResetDesc: 'Баллар, статистика һәм сүзлек чистартылачак. Шәһәр һәм тел саклана.',
+          modalCancel: 'Кире кагу',
+          modalConfirm: 'Бетерергә',
+          toastCitySaved: 'Шәһәр сакланды:',
+          toastNameSaved: 'Исем яңартылды',
+          toastResetDone: 'Прогресс чистартылды',
+          defaultPlayerName: 'Моң яратучы',
+          rankLabel: 'Дәрәҗә',
+          ranks: ['Тыңлаучы', 'Моң сөюче', 'Эстрада белгече', 'Гореф-гадәт саклаучы'],
+        },
+      };
+
+      /* =========================================================================
+         2. ГОРОДА И ТЕСТОВЫЙ РЕЙТИНГ
+         ========================================================================= */
+      const CITIES = [
+        { id: 'ufa', name: { ru: 'Уфа', ba: 'Өфө', tt: 'Уфа' }, baseScore: 18420, players: 412 },
+        { id: 'kazan', name: { ru: 'Казань', ba: 'Ҡазан', tt: 'Казан' }, baseScore: 17950, players: 398 },
+        { id: 'sterlitamak', name: { ru: 'Стерлитамак', ba: 'Стәрлетамаҡ', tt: 'Стәрлетамак' }, baseScore: 11280, players: 214 },
+        { id: 'baymak', name: { ru: 'Баймак', ba: 'Баймаҡ', tt: 'Баймак' }, baseScore: 9640, players: 168 },
+        { id: 'chelny', name: { ru: 'Набережные Челны', ba: 'Яр Саллы', tt: 'Яр Чаллы' }, baseScore: 12890, players: 245 },
+      ];
+
+      const MOCK_PLAYERS = [
+        { name: 'Айгуль С.', cityId: 'ufa', score: 2140 },
+        { name: 'Тимур Г.', cityId: 'kazan', score: 1890 },
+        { name: 'Салават Х.', cityId: 'baymak', score: 1620 },
+        { name: 'Лилия М.', cityId: 'chelny', score: 1340 },
+        { name: 'Рамиль К.', cityId: 'sterlitamak', score: 980 },
+        { name: 'Гульнара Б.', cityId: 'ufa', score: 740 },
+        { name: 'Ильдар Ф.', cityId: 'kazan', score: 520 },
+        { name: 'Динара А.', cityId: 'sterlitamak', score: 310 },
+      ];
+
+      /* =========================================================================
+         3. БАЗА ИЗ 8 БАШКИРСКИХ И ТАТАРСКИХ ПЕСЕН
+         (Для подключения реальных MP3 укажите путь в audioUrl, например 'assets/audio/bylybyl.mp3')
+         ========================================================================= */
+      const SONGS = [
+        {
+          id: 'bylybyl',
+          era: 'folk',
+          sleeveTone: 'folk',
+          title: 'Ай, былбылым',
+          artist: 'Зайнетдин',
+          audioUrl: null,
+          synthPreset: 'kurai',
+          bpm: 96,
+          melody: [
+            [62, 1], [65, 0.5], [67, 0.5], [69, 1.5], [67, 0.5],
+            [65, 1], [62, 1], [60, 1.5], [62, 0.5],
+            [65, 1], [67, 0.5], [69, 0.5], [72, 1.5], [69, 0.5],
+            [67, 1], [65, 1], [62, 2],
+          ],
+          culture: {
+            ru: {
+              genre: 'Народная песня',
+              region: 'Башкортостан',
+              instruments: 'курай, кубыз',
+              word: 'Былбыл — соловей',
+            },
+            ba: {
+              genre: 'Халыҡ йыры',
+              region: 'Башҡортостан',
+              instruments: 'ҡурай, ҡумыҙ',
+              word: 'Былбыл — һандуғас',
+            },
+            tt: {
+              genre: 'Халык җыры',
+              region: 'Башкортстан һәм Татарстан',
+              instruments: 'курай, кубыз',
+              word: 'Былбыл — сандугач',
+            },
+          },
+          lyrics: {
+            lineBefore: 'Ай, ',
+            blank: 'былбылым',
+            lineAfter: ', вай, былбылым,\nАғиҙелдең ҡамышы...',
+            options: ['былбылым', 'йондоҙом', 'ҡарлуғасым', 'гөлкәйем'],
+            hint: {
+              ru: 'Ай, соловей мой, тростник Белой реки...',
+              ba: 'Ағиҙел буйында һайраған ҡош...',
+              tt: 'Агыйдел буенда сайраган кош...',
+            },
+          },
+        },
+        {
+          id: 'umyrzaya',
+          era: 'newgen',
+          sleeveTone: 'terracotta',
+          title: 'Умырзая',
+          artist: 'Гульназ Асаева',
+          audioUrl: null,
+          synthPreset: 'piano',
+          bpm: 102,
+          melody: [
+            [64, 1], [67, 1], [69, 1.5], [67, 0.5],
+            [64, 1], [62, 1], [60, 2],
+            [64, 0.5], [67, 0.5], [71, 1], [72, 1.5], [69, 0.5],
+            [67, 1], [64, 1], [62, 2],
+          ],
+          culture: {
+            ru: {
+              genre: 'Лирическая эстрада',
+              region: 'Башкортостан',
+              instruments: 'фортепиано, скрипка, баян',
+              word: 'Умырзая — подснежник',
+            },
+            ba: {
+              genre: 'Лирик эстрада',
+              region: 'Башҡортостан',
+              instruments: 'фортепиано, скрипка, баян',
+              word: 'Умырзая — яҙғы беренсе сәскә',
+            },
+            tt: {
+              genre: 'Лирик эстрада',
+              region: 'Башкортстан',
+              instruments: 'фортепиано, скрипка, баян',
+              word: 'Умырзая — беренче яз чәчәге',
+            },
+          },
+          lyrics: {
+            lineBefore: 'Ҡар аҫтынан баш ҡалҡытҡан\nНаҙлы ',
+            blank: 'умырзая',
+            lineAfter: ' сәскәһе...',
+            options: ['умырзая', 'миләүшә', 'ҡәнәфер', 'сәскәле'],
+            hint: {
+              ru: 'Нежный весенний цветок, пробившийся из-под снега...',
+              ba: 'Ҡар ирегәс тә сыға торған наҙлы сәскә...',
+              tt: 'Кар астыннан беренче булып чыга торган чәчәк...',
+            },
+          },
+        },
+        {
+          id: 'sin_mine',
+          era: 'newgen',
+          sleeveTone: 'terracotta',
+          title: 'Син мине яраттың',
+          artist: 'Ришат Тухватуллин',
+          audioUrl: null,
+          synthPreset: 'bajan',
+          bpm: 108,
+          melody: [
+            [69, 1], [67, 0.5], [69, 0.5], [72, 1.5], [69, 0.5],
+            [67, 1], [64, 1], [62, 1.5], [64, 0.5],
+            [67, 1], [69, 1], [74, 1.5], [72, 0.5],
+            [69, 1], [67, 1], [64, 2],
+          ],
+          culture: {
+            ru: {
+              genre: 'Современная эстрада',
+              region: 'Башкортостан и Татарстан',
+              instruments: 'баян, гитара, струнные',
+              word: 'Күңел — душа, сердце',
+            },
+            ba: {
+              genre: 'Заманса эстрада',
+              region: 'Башҡортостан һәм Татарстан',
+              instruments: 'баян, гитара, ҡыллы ҡоралдар',
+              word: 'Күңел — йөрәк, рух донъяһы',
+            },
+            tt: {
+              genre: 'Заманча эстрада',
+              region: 'Башкортстан һәм Татарстан',
+              instruments: 'баян, гитара, кыллы кораллар',
+              word: 'Күңел — йөрәк, эчке дөнья',
+            },
+          },
+          lyrics: {
+            lineBefore: 'Син мине ',
+            blank: 'яраттың',
+            lineAfter: ',\nКүңелемә язгы нур өстәдең...',
+            options: ['яраттың', 'оныттың', 'югалттың', 'ташладың'],
+            hint: {
+              ru: 'Ты полюбила меня, наполнила душу весенним светом...',
+              ba: 'Һин мине һөйҙөң, күңелемә нур өҫтәнең...',
+              tt: 'Син мине сөйдең, күңелемә нур өстәдең...',
+            },
+          },
+        },
+        {
+          id: 'tugan_yak',
+          era: 'pop2000',
+          sleeveTone: 'ochre',
+          title: 'Туган як',
+          artist: 'Эльмира Калимуллина',
+          audioUrl: null,
+          synthPreset: 'bajan',
+          bpm: 118,
+          melody: [
+            [62, 0.5], [65, 0.5], [69, 1], [69, 0.5], [72, 0.5], [69, 1],
+            [67, 0.5], [65, 0.5], [67, 1], [65, 1], [62, 1],
+            [65, 0.5], [67, 0.5], [69, 1], [74, 1], [72, 1],
+            [69, 0.5], [67, 0.5], [65, 1], [62, 2],
+          ],
+          culture: {
+            ru: {
+              genre: 'Эстрадный хит 2000-х',
+              region: 'Башкортостан и Татарстан',
+              instruments: 'баян, курай, синтезатор',
+              word: 'Туган як — родной край',
+            },
+            ba: {
+              genre: '2000-селәр хиты',
+              region: 'Башҡортостан һәм Татарстан',
+              instruments: 'баян, ҡурай, синтезатор',
+              word: 'Тыуған яҡ — тыуған төйәк',
+            },
+            tt: {
+              genre: '2000-нче еллар хиты',
+              region: 'Башкортстан һәм Татарстан',
+              instruments: 'баян, курай, синтезатор',
+              word: 'Туган як — туган җир, ватан',
+            },
+          },
+          lyrics: {
+            lineBefore: 'Каеннар арасында,\nЯшел ',
+            blank: 'туган ягымда',
+            lineAfter: '...',
+            options: ['туган ягымда', 'кара урманымда', 'биек тауларымда', 'зәңгәр диңгеземдә'],
+            hint: {
+              ru: 'Среди берёз, в моём зелёном родном краю...',
+              ba: 'Ҡайындар араһында, йәшел тыуған яғымда...',
+              tt: 'Каеннар арасында, яшел туган җиремдә...',
+            },
+          },
+        },
+        {
+          id: 'kara_yurga',
+          era: 'folk',
+          sleeveTone: 'folk',
+          title: 'Ҡара юрға',
+          artist: 'Аргымак',
+          audioUrl: null,
+          synthPreset: 'dombra',
+          bpm: 128,
+          melody: [
+            [57, 0.5], [57, 0.5], [60, 0.5], [62, 0.5], [64, 1], [62, 0.5], [60, 0.5],
+            [64, 0.5], [67, 0.5], [69, 1], [67, 0.5], [64, 0.5], [62, 1],
+            [60, 0.5], [62, 0.5], [64, 1], [67, 0.5], [64, 0.5], [62, 0.5], [60, 0.5],
+            [57, 1], [60, 0.5], [62, 0.5], [57, 2],
+          ],
+          culture: {
+            ru: {
+              genre: 'Этно-рок / эпос',
+              region: 'Башкортостан',
+              instruments: 'курай, думбыра, дөңгөр',
+              word: 'Юрға — иноходец (скакун)',
+            },
+            ba: {
+              genre: 'Этно-рок / халыҡ көйө',
+              region: 'Башҡортостан',
+              instruments: 'ҡурай, думбыра, дөңгөр',
+              word: 'Юрға — йүгерек юрға ат',
+            },
+            tt: {
+              genre: 'Этно-рок / халык көе',
+              region: 'Башкортстан',
+              instruments: 'курай, думбыра, дөңгер',
+              word: 'Юрга — тиз йөрешле ат',
+            },
+          },
+          lyrics: {
+            lineBefore: 'Аҫтымдағы ҡара ',
+            blank: 'юрғам',
+            lineAfter: ',\nУрал тауын урап саба...',
+            options: ['юрғам', 'бөркөтөм', 'ҡурайым', 'уғым'],
+            hint: {
+              ru: 'Вороной скакун-иноходец мчится вокруг Уральских гор...',
+              ba: 'Урал тауҙарын урап сапҡан ҡара ат...',
+              tt: 'Урал тауларын урап чабучы кара ат...',
+            },
+          },
+        },
+        {
+          id: 'ofo_yukalare',
+          era: 'classic',
+          sleeveTone: 'green',
+          title: 'Өфө йүкәләре',
+          artist: 'Фидан Гафаров',
+          audioUrl: null,
+          synthPreset: 'piano',
+          bpm: 92,
+          melody: [
+            [60, 1], [64, 1], [67, 1.5], [69, 0.5],
+            [67, 1], [64, 1], [62, 2],
+            [62, 1], [65, 1], [69, 1.5], [67, 0.5],
+            [64, 1], [62, 1], [60, 2],
+          ],
+          culture: {
+            ru: {
+              genre: 'Золотая классика',
+              region: 'Уфа • Башкортостан',
+              instruments: 'баян, эстрадный оркестр',
+              word: 'Йүкә — липа',
+            },
+            ba: {
+              genre: 'Алтын классика',
+              region: 'Өфө • Башҡортостан',
+              instruments: 'баян, эстрада оркестры',
+              word: 'Йүкә — хуш еҫле йүкә ағасы',
+            },
+            tt: {
+              genre: 'Алтын классика',
+              region: 'Уфа • Башкортстан',
+              instruments: 'баян, эстрада оркестры',
+              word: 'Юкә — хуш исле юкә агачы',
+            },
+          },
+          lyrics: {
+            lineBefore: 'Өфө ',
+            blank: 'йүкәләре',
+            lineAfter: ' сәскә атҡан саҡта,\nҺине һағынып ҡайтам...',
+            options: ['йүкәләре', 'ҡайындары', 'имәндәре', 'талдары'],
+            hint: {
+              ru: 'Когда цветут уфимские липы, я с тоской возвращаюсь...',
+              ba: 'Өфө урамдарын биҙәгән баллы ағастар...',
+              tt: 'Уфа урамнарын бизәгән хуш исле агачлар...',
+            },
+          },
+        },
+        {
+          id: 'adran_dingez',
+          era: 'classic',
+          sleeveTone: 'green',
+          title: 'Әдрән диңгез',
+          artist: 'Илһам Шакиров',
+          audioUrl: null,
+          synthPreset: 'kurai',
+          bpm: 88,
+          melody: [
+            [64, 1.5], [67, 0.5], [69, 1], [67, 1],
+            [64, 1], [62, 0.5], [60, 0.5], [62, 2],
+            [67, 1.5], [69, 0.5], [72, 1], [69, 1],
+            [67, 1], [64, 1], [62, 2],
+          ],
+          culture: {
+            ru: {
+              genre: 'Золотая классика',
+              region: 'Татарстан',
+              instruments: 'баян, скрипка, фортепиано',
+              word: 'Диңгез — море',
+            },
+            ba: {
+              genre: 'Алтын классика',
+              region: 'Татарстан',
+              instruments: 'баян, скрипка, фортепиано',
+              word: 'Диңгеҙ — оло һыу киңлеге',
+            },
+            tt: {
+              genre: 'Алтын классика',
+              region: 'Татарстан',
+              instruments: 'баян, скрипка, фортепиано',
+              word: 'Диңгез — зур су киңлеге',
+            },
+          },
+          lyrics: {
+            lineBefore: 'Әдрән ',
+            blank: 'диңгез',
+            lineAfter: ' дулкыннары\nЯрга кага тын гына...',
+            options: ['диңгез', 'елга', 'күл', 'чишмә'],
+            hint: {
+              ru: 'Волны Адриатического моря тихо бьются о берег...',
+              ba: 'Туҡтауһыҙ тулҡынланған оло һыу...',
+              tt: 'Ярга кагылучы зур су киңлеге...',
+            },
+          },
+        },
+        {
+          id: 'min_yaratam',
+          era: 'pop2000',
+          sleeveTone: 'ochre',
+          title: 'Мин яратам сине, Татарстан',
+          artist: 'Салават Фатхетдинов',
+          audioUrl: null,
+          synthPreset: 'bajan',
+          bpm: 112,
+          melody: [
+            [60, 1], [62, 0.5], [64, 0.5], [67, 1.5], [64, 0.5],
+            [69, 1], [67, 1], [64, 2],
+            [67, 1], [69, 0.5], [72, 0.5], [74, 1.5], [72, 0.5],
+            [69, 1], [67, 1], [60, 2],
+          ],
+          culture: {
+            ru: {
+              genre: 'Эстрада 2000-х',
+              region: 'Казань • Татарстан',
+              instruments: 'баян, аккордеон, духовые',
+              word: 'Йөрәк — сердце',
+            },
+            ba: {
+              genre: '2000-селәр эстрадаһы',
+              region: 'Ҡазан • Татарстан',
+              instruments: 'баян, аккордеон, тынлы ҡоралдар',
+              word: 'Йөрәк — күкрәк эсендәге ағза',
+            },
+            tt: {
+              genre: '2000-нче еллар эстрадасы',
+              region: 'Казан • Татарстан',
+              instruments: 'баян, аккордеон, тынлы кораллар',
+              word: 'Йөрәк — күңел, мәхәббәт билгесе',
+            },
+          },
+          lyrics: {
+            lineBefore: 'Ал таңнарың өчен яратам,\nТибә ',
+            blank: 'йөрәк',
+            lineAfter: ' синең хакыңа...',
+            options: ['йөрәк', 'җилләр', 'кошлар', 'йолдыз'],
+            hint: {
+              ru: 'За алые рассветы люблю, бьётся сердце ради тебя...',
+              ba: 'Ал таңдарың өсөн яратам, тибә йөрәк...',
+              tt: 'Ал таңнарың өчен яратам, күкрәктә тибә...',
+            },
+          },
+        },
+      ];
+
+      /* =========================================================================
+         4. TELEGRAM WEBAPP МОСТ
+         ========================================================================= */
+      const TelegramBridge = {
+        tg: null,
+        init() {
+          try {
+            if (window.Telegram && window.Telegram.WebApp) {
+              this.tg = window.Telegram.WebApp;
+              this.tg.ready();
+              this.tg.expand();
+              if (typeof this.tg.setHeaderColor === 'function') this.tg.setHeaderColor('#F3E9D6');
+              if (typeof this.tg.setBackgroundColor === 'function') this.tg.setBackgroundColor('#F3E9D6');
+              if (this.tg.BackButton) {
+                this.tg.BackButton.onClick(() => App.goHome());
+              }
+            }
+          } catch (err) {}
+        },
+        getUserName() {
+          try {
+            const u = this.tg && this.tg.initDataUnsafe && this.tg.initDataUnsafe.user;
+            if (u) return [u.first_name, u.last_name].filter(Boolean).join(' ').trim() || u.username || '';
+          } catch (e) {}
+          return '';
+        },
+        setBackButton(visible) {
+          try {
+            if (!this.tg || !this.tg.BackButton) return;
+            if (visible) this.tg.BackButton.show();
+            else this.tg.BackButton.hide();
+          } catch (e) {}
+        },
+        haptic(type) {
+          try {
+            if (!this.tg || !this.tg.HapticFeedback) return;
+            if (type === 'success' || type === 'error' || type === 'warning') {
+              this.tg.HapticFeedback.notificationOccurred(type);
+            } else {
+              this.tg.HapticFeedback.impactOccurred(type || 'light');
+            }
+          } catch (e) {}
+        },
+      };
+
+      /* =========================================================================
+         5. WEB AUDIO API СИНТЕЗАТОР + ПОДДЕРЖКА MP3
+         ========================================================================= */
+      const AudioEngine = {
+        ctx: null,
+        activeNodes: [],
+        htmlAudio: null,
+        endTimer: null,
+        isPlaying: false,
+        onStateChange: null,
+
+        setPlaying(flag) {
+          this.isPlaying = flag;
+          if (typeof this.onStateChange === 'function') this.onStateChange(flag);
+        },
+
+        ensureContext() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          } catch (err) {}
+        },
+
+        midiToFreq(midi) {
+          return 440 * Math.pow(2, (midi - 69) / 12);
+        },
+
+        stopAll() {
+          if (this.endTimer) {
+            clearTimeout(this.endTimer);
+            this.endTimer = null;
+          }
+          if (this.htmlAudio) {
+            try {
+              this.htmlAudio.pause();
+              this.htmlAudio.currentTime = 0;
+            } catch (e) {}
+            this.htmlAudio = null;
+          }
+          this.activeNodes.forEach((n) => {
+            try {
+              if (typeof n.stop === 'function') n.stop();
+              if (typeof n.disconnect === 'function') n.disconnect();
+            } catch (e) {}
+          });
+          this.activeNodes = [];
+          this.setPlaying(false);
+        },
+
+        playSong(song, maxSeconds = 9.2) {
+          this.stopAll();
+          if (!State.data.soundEnabled) return;
+
+          if (song.audioUrl) {
+            try {
+              this.htmlAudio = new Audio(song.audioUrl);
+              this.htmlAudio.volume = 0.85;
+              this.htmlAudio.onended = () => this.setPlaying(false);
+              this.setPlaying(true);
+              this.htmlAudio.play().catch(() => {
+                this.playSynthMelody(song, maxSeconds);
+              });
+              return;
+            } catch (e) {}
+          }
+          this.playSynthMelody(song, maxSeconds);
+        },
+
+        playSynthMelody(song, maxSeconds = 9.2) {
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          try {
+            const now = this.ctx.currentTime + 0.04;
+            const beatSec = 60 / (song.bpm || 100);
+            const preset = song.synthPreset || 'kurai';
+            let cursor = now;
+            let elapsed = 0;
+            let safety = 0;
+
+            while (elapsed < maxSeconds && safety < 4) {
+              safety++;
+              for (let i = 0; i < song.melody.length; i++) {
+                const [midi, beats] = song.melody[i];
+                const dur = beats * beatSec;
+                if (elapsed >= maxSeconds) break;
+                this.scheduleNote(midi, cursor, Math.min(dur, maxSeconds - elapsed), preset);
+                cursor += dur;
+                elapsed += dur;
+              }
+            }
+
+            this.setPlaying(true);
+            this.endTimer = setTimeout(() => {
+              this.setPlaying(false);
+            }, Math.round(elapsed * 1000) + 120);
+          } catch (err) {}
+        },
+
+        scheduleNote(midi, startTime, duration, preset) {
+          const ctx = this.ctx;
+          if (!ctx) return;
+          const freq = this.midiToFreq(midi);
+
+          const masterGain = ctx.createGain();
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+
+          const osc1 = ctx.createOscillator();
+          let osc2 = null;
+
+          if (preset === 'kurai') {
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(freq, startTime);
+            osc2 = ctx.createOscillator();
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(freq * 2, startTime);
+            const overtoneGain = ctx.createGain();
+            overtoneGain.gain.setValueAtTime(0.08, startTime);
+            osc2.connect(overtoneGain);
+            overtoneGain.connect(filter);
+
+            const lfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+            lfo.frequency.setValueAtTime(5.2, startTime);
+            lfoGain.gain.setValueAtTime(3.2, startTime);
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc1.frequency);
+            lfo.start(startTime);
+            lfo.stop(startTime + duration + 0.08);
+            this.activeNodes.push(lfo);
+
+            filter.frequency.setValueAtTime(1600, startTime);
+            masterGain.gain.setValueAtTime(0.001, startTime);
+            masterGain.gain.linearRampToValueAtTime(0.22, startTime + 0.07);
+            masterGain.gain.setValueAtTime(0.19, startTime + Math.max(0.08, duration - 0.08));
+            masterGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration + 0.05);
+          } else if (preset === 'bajan') {
+            osc1.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(freq, startTime);
+            osc2 = ctx.createOscillator();
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(freq * 1.004, startTime);
+            osc2.connect(filter);
+
+            filter.frequency.setValueAtTime(1350, startTime);
+            masterGain.gain.setValueAtTime(0.001, startTime);
+            masterGain.gain.linearRampToValueAtTime(0.13, startTime + 0.04);
+            masterGain.gain.setValueAtTime(0.11, startTime + Math.max(0.06, duration - 0.06));
+            masterGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration + 0.04);
+          } else if (preset === 'dombra') {
+            osc1.type = 'triangle';
+            osc1.frequency.setValueAtTime(freq, startTime);
+            osc2 = ctx.createOscillator();
+            osc2.type = 'sawtooth';
+            osc2.frequency.setValueAtTime(freq * 0.5, startTime);
+            const bassGain = ctx.createGain();
+            bassGain.gain.setValueAtTime(0.12, startTime);
+            osc2.connect(bassGain);
+            bassGain.connect(filter);
+
+            filter.frequency.setValueAtTime(2200, startTime);
+            filter.frequency.exponentialRampToValueAtTime(550, startTime + Math.min(duration, 0.35));
+
+            masterGain.gain.setValueAtTime(0.001, startTime);
+            masterGain.gain.linearRampToValueAtTime(0.24, startTime + 0.012);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, startTime + Math.min(duration + 0.05, 0.45));
+          } else {
+            osc1.type = 'triangle';
+            osc1.frequency.setValueAtTime(freq, startTime);
+            osc2 = ctx.createOscillator();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(freq * 2, startTime);
+            const hGain = ctx.createGain();
+            hGain.gain.setValueAtTime(0.1, startTime);
+            osc2.connect(hGain);
+            hGain.connect(filter);
+
+            filter.frequency.setValueAtTime(1900, startTime);
+            masterGain.gain.setValueAtTime(0.001, startTime);
+            masterGain.gain.linearRampToValueAtTime(0.22, startTime + 0.02);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, startTime + duration + 0.12);
+          }
+
+          osc1.connect(filter);
+          filter.connect(masterGain);
+          masterGain.connect(ctx.destination);
+
+          osc1.start(startTime);
+          osc1.stop(startTime + duration + 0.14);
+          this.activeNodes.push(osc1, masterGain);
+
+          if (osc2) {
+            osc2.start(startTime);
+            osc2.stop(startTime + duration + 0.14);
+            this.activeNodes.push(osc2);
+          }
+        },
+
+        playSfx(kind) {
+          if (!State.data.soundEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          try {
+            const now = this.ctx.currentTime;
+            if (kind === 'correct') {
+              [523.25, 659.25, 783.99].forEach((f, idx) => {
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f, now + idx * 0.06);
+                g.gain.setValueAtTime(0.001, now + idx * 0.06);
+                g.gain.linearRampToValueAtTime(0.14, now + idx * 0.06 + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.35);
+                osc.connect(g);
+                g.connect(this.ctx.destination);
+                osc.start(now + idx * 0.06);
+                osc.stop(now + idx * 0.06 + 0.38);
+              });
+            } else if (kind === 'wrong') {
+              [260, 215].forEach((f, idx) => {
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(f, now + idx * 0.09);
+                g.gain.setValueAtTime(0.001, now + idx * 0.09);
+                g.gain.linearRampToValueAtTime(0.12, now + idx * 0.09 + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+                osc.connect(g);
+                g.connect(this.ctx.destination);
+                osc.start(now + idx * 0.09);
+                osc.stop(now + idx * 0.09 + 0.28);
+              });
+            }
+          } catch (e) {}
+        },
+      };
+
+      /* =========================================================================
+         6. СОСТОЯНИЕ И LOCALSTORAGE
+         ========================================================================= */
+      const STORAGE_KEY = 'bash_tat_music_quiz_v1';
+
+      const State = {
+        data: {
+          lang: 'ru',
+          score: 780,
+          cityId: 'ufa',
+          playerName: '',
+          gamesPlayed: 0,
+          totalQuestions: 0,
+          correctAnswers: 0,
+          learnedWordIds: [],
+          dailyCompletedDate: '',
+          soundEnabled: true,
+        },
+
+        load() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              this.data = Object.assign({}, this.data, parsed);
+            }
+          } catch (err) {}
+          if (!this.data.playerName) {
+            const tgName = TelegramBridge.getUserName();
+            if (tgName) this.data.playerName = tgName;
+          }
+        },
+
+        save() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+          } catch (err) {}
+        },
+
+        resetProgress() {
+          this.data.score = 0;
+          this.data.gamesPlayed = 0;
+          this.data.totalQuestions = 0;
+          this.data.correctAnswers = 0;
+          this.data.learnedWordIds = [];
+          this.data.dailyCompletedDate = '';
+          this.save();
+        },
+      };
+
+      /* =========================================================================
+         7. ВСПОМОГАТЕЛЬНЫЕ SVG-ОРНАМЕНТЫ И КОМПОНЕНТЫ
+         ========================================================================= */
+      function t(key) {
+        const pack = I18N[State.data.lang] || I18N.ru;
+        return pack[key] !== undefined ? pack[key] : (I18N.ru[key] || key);
+      }
+
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getPlayerRank() {
+        const ranks = t('ranks');
+        const score = State.data.score;
+        if (score >= 1600) return ranks[3];
+        if (score >= 1000) return ranks[2];
+        if (score >= 400) return ranks[1];
+        return ranks[0];
+      }
+
+      // Малый ромб для баннеров эпох
+      const SMALL_DIAMOND_SVG = `
+        <svg class="w-3 h-3 shrink-0" viewBox="0 0 20 20" fill="none">
+          <path d="M10 1L19 10L10 19L1 10L10 1Z" fill="#B85A3A"/>
+          <path d="M10 5L15 10L10 15L5 10L10 5Z" fill="#F6ECD9"/>
+          <path d="M10 7.5L12.5 10L10 12.5L7.5 10L10 7.5Z" fill="#2E4A3E"/>
+        </svg>
+      `;
+
+      // Башкирско-татарский орнамент для центрального яблока пластинки (как на макете 1)
+      const LABEL_ORNAMENT_SVG = `
+        <svg viewBox="0 0 48 48" class="w-full h-full" fill="none">
+          <g transform="translate(24 24) rotate(45) translate(-24 -24)">
+            <path d="M18 6H30V15H26V10H22V15H18V6Z" fill="#3D3824"/>
+            <path d="M18 42H30V33H26V38H22V33H18V42Z" fill="#3D3824"/>
+            <path d="M6 18V30H15V26H10V22H15V18H6Z" fill="#3D3824"/>
+            <path d="M42 18V30H33V26H38V22H33V18H42Z" fill="#3D3824"/>
+            <rect x="18" y="18" width="12" height="12" stroke="#3D3824" stroke-width="2.6" fill="none"/>
+            <circle cx="24" cy="24" r="3.2" fill="#26211C"/>
+            <rect x="22" y="1" width="4" height="3.5" fill="#3D3824"/>
+            <rect x="22" y="43.5" width="4" height="3.5" fill="#3D3824"/>
+            <rect x="1" y="22" width="3.5" height="4" fill="#3D3824"/>
+            <rect x="43.5" y="22" width="3.5" height="4" fill="#3D3824"/>
+          </g>
+        </svg>
+      `;
+
+      // Сборка неподвижного центрального яблока пластинки с кольцом таймера (идеально чисто, без наложения на вращающийся рисунок)
+      function buildVinylCenterLabel({ secValue, isCompact = false, isStaticPreview = false, dashOffset = 0, circ = 270.18 }) {
+        const numSize = isStaticPreview ? 'text-[13px]' : isCompact ? 'text-[16px]' : 'text-[22px]';
+        const secSize = isStaticPreview ? 'text-[8px]' : isCompact ? 'text-[9px]' : 'text-[11px]';
+        const ornSize = isStaticPreview ? 'w-[46%] h-[46%]' : 'w-[44%] h-[44%]';
+        const progressOffset = isStaticPreview ? (circ * 0.72).toFixed(2) : dashOffset;
+
+        return `
+          <div class="w-[43.5%] h-[43.5%] rounded-full relative flex flex-col items-center justify-center shadow-[0_0_0_1px_rgba(38,33,28,0.35),inset_0_1px_3px_rgba(255,244,214,0.45)]" style="background: radial-gradient(circle at 42% 35%, #EBB65A 0%, #E0A244 72%, #D49237 100%);">
+            <!-- Кремовое кольцо ободка + терракотовая дуга таймера #B85A3A -->
+            <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="43" fill="none" stroke="#F3E6C8" stroke-width="6.5"/>
+              <circle
+                ${isStaticPreview ? '' : 'id="timer-ring-progress"'}
+                cx="50" cy="50" r="43"
+                fill="none"
+                stroke="#B85A3A"
+                stroke-width="6.8"
+                stroke-linecap="butt"
+                stroke-dasharray="${circ}"
+                stroke-dashoffset="${progressOffset}"
+                data-circ="${circ}"
+              />
+            </svg>
+
+            <!-- Орнамент сверху + живой таймер снизу (строго как на макете 1) -->
+            <div class="relative z-10 flex flex-col items-center justify-center w-full h-full pt-[9%] pb-[10%]">
+              <div class="${ornSize} shrink-0 flex items-center justify-center">
+                ${LABEL_ORNAMENT_SVG}
+              </div>
+              <div class="flex flex-col items-center leading-none -mt-[2%]">
+                <span ${isStaticPreview ? '' : 'id="vinyl-sec-num"'} class="font-serif font-bold ${numSize} leading-none text-[#26211C] transition-all">${secValue}</span>
+                <span ${isStaticPreview ? '' : 'id="vinyl-sec-label"'} class="font-sans font-bold ${secSize} leading-none text-[#26211C]/90 mt-[1px]">${t('sec')}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBottomDivider() {
+        return `
+          <div class="flex items-center justify-center gap-3 mt-3 mb-0.5">
+            <div class="h-[1.5px] flex-1 bg-[#2E4A3E]/75"></div>
+            <svg class="w-7 h-7 shrink-0" viewBox="0 0 48 48" fill="none">
+              <g transform="translate(24 24) rotate(45) translate(-24 -24)">
+                <rect x="8" y="8" width="32" height="32" stroke="#B85A3A" stroke-width="3" fill="none"/>
+                <rect x="15" y="15" width="18" height="18" stroke="#B85A3A" stroke-width="2.5" fill="#F3E9D6"/>
+                <rect x="20" y="20" width="8" height="8" fill="#B85A3A"/>
+                <rect x="21" y="2" width="6" height="6" fill="#2E4A3E"/>
+                <rect x="21" y="40" width="6" height="6" fill="#2E4A3E"/>
+                <rect x="2" y="21" width="6" height="6" fill="#2E4A3E"/>
+                <rect x="40" y="21" width="6" height="6" fill="#2E4A3E"/>
+              </g>
+            </svg>
+            <div class="h-[1.5px] flex-1 bg-[#2E4A3E]/75"></div>
+          </div>
+        `;
+      }
+
+      function renderCornerOrnaments() {
+        const cornerSvg = `
+          <svg viewBox="0 0 56 56" class="w-full h-full" fill="none">
+            <path d="M0 0H52L42 10H10V42L0 52V0Z" fill="#2E4A3E" fill-opacity="0.88"/>
+            <path d="M0 0H36L28 8H8V28L0 36V0Z" fill="#B85A3A" fill-opacity="0.9"/>
+            <path d="M12 12H26L20 18H18V20L12 26V12Z" fill="#E4A84B"/>
+            <rect x="4" y="4" width="6" height="6" fill="#F8F1E3"/>
+          </svg>
+        `;
+        return `
+          <div class="pointer-events-none absolute top-0 left-0 w-9 h-9 opacity-90">${cornerSvg}</div>
+          <div class="pointer-events-none absolute top-0 right-0 w-9 h-9 opacity-90 scale-x-[-1]">${cornerSvg}</div>
+          <div class="pointer-events-none absolute bottom-0 left-0 w-9 h-9 opacity-90 scale-y-[-1]">${cornerSvg}</div>
+          <div class="pointer-events-none absolute bottom-0 right-0 w-9 h-9 opacity-90 scale-[-1]">${cornerSvg}</div>
+        `;
+      }
+
+      const CARD_MINI_DIVIDER = `
+        <div class="flex items-center justify-center gap-2.5 my-2 px-5">
+          <div class="h-[1.2px] flex-1 bg-[#2B2520]/65"></div>
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 28 28" fill="none">
+            <g transform="translate(14 14) rotate(45) translate(-14 -14)">
+              <rect x="5" y="5" width="18" height="18" stroke="#2B2520" stroke-width="1.8" fill="#F8F1E3"/>
+              <rect x="10" y="10" width="8" height="8" fill="#2E4A3E"/>
+            </g>
+          </svg>
+          <div class="h-[1.2px] flex-1 bg-[#2B2520]/65"></div>
+        </div>
+      `;
+
+      // Toast
+      let toastTimeout = null;
+      function showToast(text, tone = 'pine') {
+        const box = document.getElementById('toast-box');
+        const inner = document.getElementById('toast-inner');
+        inner.textContent = text;
+        inner.className = `px-4 py-2 rounded-full border-[1.5px] border-[#2B2520] text-sm font-bold shadow-lg ${
+          tone === 'terracotta'
+            ? 'bg-[#B85A3A] text-[#F8F1E3]'
+            : tone === 'ochre'
+            ? 'bg-[#E4A84B] text-[#26211C]'
+            : 'bg-[#2E4A3E] text-[#F8F1E3]'
+        }`;
+        box.classList.remove('opacity-0', '-translate-y-2');
+        box.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          box.classList.remove('opacity-100', 'translate-y-0');
+          box.classList.add('opacity-0', '-translate-y-2');
+        }, 1800);
+      }
+
+      function openConfirmModal(title, desc, onConfirm) {
+        const overlay = document.getElementById('modal-overlay');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-desc').textContent = desc;
+        document.getElementById('modal-cancel').textContent = t('modalCancel');
+        document.getElementById('modal-confirm').textContent = t('modalConfirm');
+
+        const close = () => {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        };
+
+        document.getElementById('modal-cancel').onclick = close;
+        overlay.onclick = (e) => {
+          if (e.target === overlay) close();
+        };
+        document.getElementById('modal-confirm').onclick = () => {
+          close();
+          onConfirm();
+        };
+
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+
+      /* =========================================================================
+         8. КОНТРОЛЛЕР ИГРЫ И НАВИГАЦИИ
+         ========================================================================= */
+      const ROUND_DURATION_SEC = 9;
+      const RING_RADIUS = 43;
+      const RING_CIRC = Number((2 * Math.PI * RING_RADIUS).toFixed(2));
+
+      const App = {
+        view: 'home',
+        lbTab: 'general',
+        previewSongId: null,
+
+        session: {
+          mode: 'daily',
+          queue: [],
+          index: 0,
+          earnedScore: 0,
+          correctCount: 0,
+          answered: false,
+          selectedId: null,
+          timedOut: false,
+          options: [],
+          hintOpen: false,
+          timerRaf: null,
+          roundStartMs: 0,
+          timeLeftSec: ROUND_DURATION_SEC,
+        },
+
+        init() {
+          TelegramBridge.init();
+          State.load();
+          this.bindStaticEvents();
+          AudioEngine.onStateChange = (playing) => {
+            const btn = document.getElementById('btn-replay-sound');
+            if (btn) btn.classList.toggle('eq-playing', playing);
+            if (!playing && this.view === 'audio-game' && this.session.answered) {
+              this.smoothStopVinyl();
+            }
+            if (!playing && this.previewSongId) {
+              this.previewSongId = null;
+              if (this.view === 'profile') this.updateDictPlayIcons();
+            }
+          };
+          this.updateHeader();
+          this.updateBottomNav();
+          this.render();
+        },
+
+        bindStaticEvents() {
+          document.getElementById('btn-home-ornament').addEventListener('click', () => {
+            TelegramBridge.haptic('light');
+            this.goHome();
+          });
+
+          document.getElementById('btn-score-pill').addEventListener('click', () => {
+            TelegramBridge.haptic('light');
+            this.stopActiveRound();
+            this.view = 'leaderboard';
+            this.render();
+          });
+
+          document.querySelectorAll('#lang-switcher .lang-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const lang = btn.getAttribute('data-lang');
+              if (lang && lang !== State.data.lang) {
+                TelegramBridge.haptic('light');
+                State.data.lang = lang;
+                State.save();
+                this.updateHeader();
+                this.updateBottomNav();
+                this.rerenderCurrentViewPreservingState();
+              }
+            });
+          });
+
+          document.querySelectorAll('#bottom-nav .nav-tab').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const tab = btn.getAttribute('data-tab');
+              TelegramBridge.haptic('light');
+              this.stopActiveRound();
+              if (tab === 'play') this.view = 'home';
+              else if (tab === 'leaderboard') this.view = 'leaderboard';
+              else if (tab === 'profile') this.view = 'profile';
+              this.render();
+            });
+          });
+        },
+
+        updateHeader() {
+          document.getElementById('header-score').textContent = State.data.score;
+          document.querySelectorAll('#lang-switcher .lang-btn').forEach((btn) => {
+            const isActive = btn.getAttribute('data-lang') === State.data.lang;
+            btn.className = isActive
+              ? 'lang-btn px-3 py-1 rounded-full text-[13px] font-bold tracking-wide transition-colors bg-[#2E4A3E] text-[#F8F1E3]'
+              : 'lang-btn px-3 py-1 rounded-full text-[13px] font-bold tracking-wide transition-colors text-[#26211C] hover:bg-[#2E4A3E]/10';
+          });
+        },
+
+        updateBottomNav() {
+          const nav = document.getElementById('bottom-nav');
+          const showNav = this.view === 'home' || this.view === 'leaderboard' || this.view === 'profile';
+          nav.classList.toggle('hidden', !showNav);
+          TelegramBridge.setBackButton(!showNav);
+
+          const labels = {
+            play: t('navPlay'),
+            leaderboard: t('navLeaderboard'),
+            profile: t('navProfile'),
+          };
+          const activeTab = this.view === 'leaderboard' ? 'leaderboard' : this.view === 'profile' ? 'profile' : 'play';
+
+          document.querySelectorAll('#bottom-nav .nav-tab').forEach((btn) => {
+            const tab = btn.getAttribute('data-tab');
+            const isActive = tab === activeTab;
+            btn.querySelector('.nav-label').textContent = labels[tab];
+            btn.classList.toggle('text-[#2E4A3E]', isActive);
+            btn.classList.toggle('text-[#26211C]/75', !isActive);
+            const underline = btn.querySelector('.nav-underline');
+            underline.classList.toggle('bg-[#2E4A3E]', isActive);
+            underline.classList.toggle('opacity-100', isActive);
+            underline.classList.toggle('opacity-0', !isActive);
+          });
+        },
+
+        stopActiveRound() {
+          if (this.session.timerRaf) {
+            cancelAnimationFrame(this.session.timerRaf);
+            this.session.timerRaf = null;
+          }
+          this.previewSongId = null;
+          AudioEngine.stopAll();
+        },
+
+        goHome() {
+          this.stopActiveRound();
+          this.view = 'home';
+          this.render();
+        },
+
+        rerenderCurrentViewPreservingState() {
+          if (this.view === 'audio-game') {
+            if (this.session.answered) {
+              this.renderAudioGame(true);
+            } else {
+              const elTitle = document.getElementById('game-heading-title');
+              const elSub = document.getElementById('game-heading-sub');
+              const elSec = document.getElementById('vinyl-sec-label');
+              const elProg = document.getElementById('game-round-progress');
+              const elBack = document.getElementById('game-back-label');
+              const elReplay = document.getElementById('game-replay-label');
+              if (elTitle) elTitle.textContent = t('appTitle');
+              if (elSub) elSub.textContent = t('appSubtitle');
+              if (elSec) elSec.textContent = t('sec');
+              if (elProg) elProg.textContent = `${t('roundLabel')} ${this.session.index + 1} ${t('ofLabel')} ${this.session.queue.length}`;
+              if (elBack) elBack.textContent = t('backBtn');
+              if (elReplay) elReplay.textContent = t('replaySound');
+            }
+          } else if (this.view === 'silent-game') {
+            this.renderSilentGame();
+          } else {
+            this.render();
+          }
+        },
+
+        /* ---- ЗАПУСК ИГРЫ ---- */
+        startAudioMode(mode) {
+          this.stopActiveRound();
+          AudioEngine.ensureContext();
+          TelegramBridge.haptic('medium');
+
+          let queue = [];
+          if (mode === 'daily') {
+            const daySeed = new Date().getDate() + new Date().getMonth() * 31;
+            const rotated = SONGS.slice(daySeed % SONGS.length).concat(SONGS.slice(0, daySeed % SONGS.length));
+            queue = rotated.slice(0, 3);
+          } else {
+            const eraSongs = shuffle(SONGS.filter((s) => s.era === mode));
+            const otherSongs = shuffle(SONGS.filter((s) => s.era !== mode));
+            queue = eraSongs.concat(otherSongs).slice(0, 4);
+          }
+
+          this.session = {
+            mode,
+            queue,
+            index: 0,
+            earnedScore: 0,
+            correctCount: 0,
+            answered: false,
+            selectedId: null,
+            timedOut: false,
+            options: [],
+            hintOpen: false,
+            timerRaf: null,
+            roundStartMs: 0,
+            timeLeftSec: ROUND_DURATION_SEC,
+          };
+
+          this.view = 'audio-game';
+          this.prepareCurrentAudioQuestion();
+        },
+
+        prepareCurrentAudioQuestion() {
+          const song = this.session.queue[this.session.index];
+          const distractors = shuffle(SONGS.filter((s) => s.id !== song.id)).slice(0, 3);
+          this.session.options = shuffle([song, ...distractors]);
+          this.session.answered = false;
+          this.session.selectedId = null;
+          this.session.timedOut = false;
+          this.session.timeLeftSec = ROUND_DURATION_SEC;
+
+          this.updateBottomNav();
+          this.renderAudioGame(false);
+          AudioEngine.playSong(song);
+          this.startVinylTimer();
+        },
+
+        startSilentMode() {
+          this.stopActiveRound();
+          TelegramBridge.haptic('medium');
+
+          this.session = {
+            mode: 'silent',
+            queue: shuffle(SONGS).slice(0, 4),
+            index: 0,
+            earnedScore: 0,
+            correctCount: 0,
+            answered: false,
+            selectedId: null,
+            timedOut: false,
+            options: [],
+            hintOpen: false,
+            timerRaf: null,
+            roundStartMs: 0,
+            timeLeftSec: ROUND_DURATION_SEC,
+          };
+
+          this.view = 'silent-game';
+          this.prepareCurrentSilentQuestion();
+        },
+
+        prepareCurrentSilentQuestion() {
+          const song = this.session.queue[this.session.index];
+          this.session.options = shuffle(song.lyrics.options);
+          this.session.answered = false;
+          this.session.selectedId = null;
+          this.session.hintOpen = false;
+          this.updateBottomNav();
+          this.renderSilentGame();
+        },
+
+        /* ---- 9-СЕКУНДНЫЙ ТАЙМЕР И УПРАВЛЕНИЕ ПЛАСТИНКОЙ ---- */
+        startVinylTimer() {
+          if (this.session.timerRaf) cancelAnimationFrame(this.session.timerRaf);
+          const totalMs = ROUND_DURATION_SEC * 1000;
+          this.session.roundStartMs = performance.now();
+
+          const ringEl = document.getElementById('timer-ring-progress');
+          const numEl = document.getElementById('vinyl-sec-num');
+
+          const tick = (now) => {
+            if (this.session.answered || this.view !== 'audio-game') return;
+            const elapsed = now - this.session.roundStartMs;
+            const remainMs = Math.max(0, totalMs - elapsed);
+            const ratio = remainMs / totalMs;
+            this.session.timeLeftSec = remainMs / 1000;
+
+            if (ringEl) {
+              ringEl.style.strokeDashoffset = (RING_CIRC * (1 - ratio)).toFixed(2);
+            }
+            if (numEl) {
+              numEl.textContent = String(Math.ceil(remainMs / 1000));
+            }
+
+            if (remainMs <= 0) {
+              if (numEl) numEl.textContent = '0';
+              this.handleAudioAnswer(null, true);
+              return;
+            }
+            this.session.timerRaf = requestAnimationFrame(tick);
+          };
+
+          this.session.timerRaf = requestAnimationFrame(tick);
+        },
+
+        resumeVinylSpin() {
+          const disc = document.getElementById('vinyl-disc');
+          if (!disc) return;
+          disc.classList.remove('vinyl-paused');
+          try {
+            const anims = typeof disc.getAnimations === 'function' ? disc.getAnimations() : [];
+            if (anims.length > 0) {
+              anims[0].playbackRate = 1;
+              anims[0].play();
+            }
+          } catch (e) {}
+        },
+
+        smoothStopVinyl() {
+          const disc = document.getElementById('vinyl-disc');
+          if (!disc) return;
+          try {
+            const anims = typeof disc.getAnimations === 'function' ? disc.getAnimations() : [];
+            if (anims.length > 0) {
+              const anim = anims[0];
+              if (anim.playState === 'paused') return;
+              const startRate = anim.playbackRate || 1;
+              const brakeStart = performance.now();
+              const brakeDuration = 560;
+
+              const brakeStep = (tNow) => {
+                const p = Math.min(1, (tNow - brakeStart) / brakeDuration);
+                const eased = 1 - Math.pow(p, 2);
+                try {
+                  anim.playbackRate = Math.max(0.001, startRate * eased);
+                } catch (e) {}
+                if (p < 1) {
+                  requestAnimationFrame(brakeStep);
+                } else {
+                  anim.pause();
+                }
+              };
+              requestAnimationFrame(brakeStep);
+              return;
+            }
+          } catch (e) {}
+          disc.classList.add('vinyl-paused');
+        },
+
+        /* ---- ОБРАБОТКА ОТВЕТА (РЕЖИМ СО ЗВУКОМ) ---- */
+        handleAudioAnswer(selectedSongId, timedOut = false) {
+          if (this.session.answered) return;
+          this.session.answered = true;
+          this.session.selectedId = selectedSongId;
+          this.session.timedOut = timedOut;
+
+          if (this.session.timerRaf) {
+            cancelAnimationFrame(this.session.timerRaf);
+            this.session.timerRaf = null;
+          }
+
+          AudioEngine.stopAll();
+          this.smoothStopVinyl();
+
+          const currentSong = this.session.queue[this.session.index];
+          const isCorrect = !timedOut && selectedSongId === currentSong.id;
+
+          State.data.totalQuestions += 1;
+          if (!State.data.learnedWordIds.includes(currentSong.id)) {
+            State.data.learnedWordIds.push(currentSong.id);
+          }
+
+          if (isCorrect) {
+            const speedBonus = Math.round(this.session.timeLeftSec * 10);
+            const pts = 100 + speedBonus;
+            this.session.earnedScore += pts;
+            this.session.correctCount += 1;
+            State.data.score += pts;
+            State.data.correctAnswers += 1;
+            AudioEngine.playSfx('correct');
+            TelegramBridge.haptic('success');
+            showToast(`${t('correctToast')} +${pts}`, 'pine');
+          } else {
+            AudioEngine.playSfx('wrong');
+            TelegramBridge.haptic('error');
+            showToast(timedOut ? t('timeUp') : t('wrongToast'), 'terracotta');
+          }
+
+          State.save();
+          this.updateHeader();
+          this.applyAudioPostAnswerUI();
+        },
+
+        /* ---- ОБРАБОТКА ОТВЕТА (РЕЖИМ БЕЗ ЗВУКА) ---- */
+        handleSilentAnswer(chosenWord) {
+          if (this.session.answered) return;
+          this.session.answered = true;
+          this.session.selectedId = chosenWord;
+
+          const currentSong = this.session.queue[this.session.index];
+          const isCorrect = chosenWord === currentSong.lyrics.blank;
+
+          State.data.totalQuestions += 1;
+          if (!State.data.learnedWordIds.includes(currentSong.id)) {
+            State.data.learnedWordIds.push(currentSong.id);
+          }
+
+          if (isCorrect) {
+            const pts = this.session.hintOpen ? 80 : 120;
+            this.session.earnedScore += pts;
+            this.session.correctCount += 1;
+            State.data.score += pts;
+            State.data.correctAnswers += 1;
+            AudioEngine.playSfx('correct');
+            TelegramBridge.haptic('success');
+            showToast(`${t('correctToast')} +${pts}`, 'pine');
+          } else {
+            AudioEngine.playSfx('wrong');
+            TelegramBridge.haptic('error');
+            showToast(t('wrongToast'), 'terracotta');
+          }
+
+          State.save();
+          this.updateHeader();
+          this.renderSilentGame();
+        },
+
+        nextQuestion() {
+          TelegramBridge.haptic('light');
+          if (this.session.index + 1 < this.session.queue.length) {
+            this.session.index += 1;
+            if (this.view === 'audio-game') this.prepareCurrentAudioQuestion();
+            else this.prepareCurrentSilentQuestion();
+          } else {
+            this.stopActiveRound();
+            State.data.gamesPlayed += 1;
+            if (this.session.mode === 'daily') {
+              State.data.dailyCompletedDate = todayKey();
+            }
+            State.save();
+            this.view = 'summary';
+            this.render();
+          }
+        },
+
+        /* =========================================================================
+           9. РЕНДЕРИНГ ЭКРАНОВ
+           ========================================================================= */
+        render() {
+          this.updateHeader();
+          this.updateBottomNav();
+
+          if (this.view === 'home') this.renderHome();
+          else if (this.view === 'audio-game') this.renderAudioGame(this.session.answered);
+          else if (this.view === 'silent-game') this.renderSilentGame();
+          else if (this.view === 'summary') this.renderSummary();
+          else if (this.view === 'leaderboard') this.renderLeaderboard();
+          else if (this.view === 'profile') this.renderProfile();
+        },
+
+        /* ---- ЭКРАН 1: ГЛАВНОЕ МЕНЮ ---- */
+        renderHome() {
+          const container = document.getElementById('screen-container');
+          const dailyDone = State.data.dailyCompletedDate === todayKey();
+
+          const eras = [
+            { id: 'classic', title: t('eraClassic'), tone: 'green' },
+            { id: 'pop2000', title: t('era2000'), tone: 'ochre' },
+            { id: 'newgen', title: t('eraNew'), tone: 'terracotta' },
+            { id: 'folk', title: t('eraFolk'), tone: 'folk' },
+          ];
+
+          container.innerHTML = `
+            <div class="flex flex-col gap-3.5 pt-1 pb-2 animate-fade-up">
+
+              <!-- Карточка «Трек дня» -->
+              <button type="button" id="card-daily" class="group relative w-full h-[216px] rounded-[14px] overflow-hidden border-[1.5px] border-[#2B2520] shadow-[0_4px_0_rgba(43,37,32,0.18),0_8px_16px_rgba(43,37,32,0.1)] text-center active:translate-y-[2px] transition-transform">
+                <!-- Слой обложки с тёплым терракотовым оттенком (без влияния на пластинку!) -->
+                <div class="absolute inset-0 sleeve-layer-terracotta overflow-hidden">
+                  <img src="assets/sleeve-green.jpg" alt="" class="sleeve-img" onerror="this.style.display='none'" />
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/15 pointer-events-none"></div>
+
+                <!-- Чистая чёрная пластинка по центру сверху -->
+                <div class="absolute left-1/2 -translate-x-1/2 top-2 w-[176px] h-[176px] rounded-full overflow-hidden vinyl-fallback-disc shadow-[0_6px_16px_rgba(0,0,0,0.45)] group-hover:scale-[1.02] transition-transform">
+                  <img src="assets/vinyl.png" alt="Винил" class="vinyl-img" onerror="this.style.display='none'" />
+                  <!-- Чистое центральное яблоко с орнаментом и 9 сек -->
+                  <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    ${buildVinylCenterLabel({ secValue: 9, isStaticPreview: true, circ: RING_CIRC })}
+                  </div>
+                </div>
+
+                <!-- Бейдж «Пройдено сегодня» -->
+                ${dailyDone ? `
+                  <div class="absolute top-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full bg-[#2E4A3E] text-[#F8F1E3] text-[11px] font-bold border border-[#F8F1E3]/50 shadow-md">
+                    ✓ ${t('dailyDone')}
+                  </div>
+                ` : ''}
+
+                <!-- Фигурный кремовый баннер «Трек дня» -->
+                <div class="absolute left-3 right-3 bottom-3 z-10 ribbon-banner px-5 py-2.5 flex items-center justify-between gap-2">
+                  ${SMALL_DIAMOND_SVG}
+                  <div class="flex-1 min-w-0">
+                    <div class="font-serif font-bold text-[26px] leading-[1.08] text-[#26211C] tracking-tight">${t('dailyTitle')}</div>
+                    <div class="font-serif italic text-[14px] text-[#26211C]/85 mt-0.5">${t('dailySub')}</div>
+                  </div>
+                  ${SMALL_DIAMOND_SVG}
+                </div>
+              </button>
+
+              <!-- Сетка 2×2 эпох -->
+              <div class="grid grid-cols-2 gap-3.5">
+                ${eras.map((era) => `
+                  <button type="button" data-era="${era.id}" class="era-card group relative h-[142px] rounded-[12px] overflow-hidden border-[1.5px] border-[#2B2520] shadow-[0_3px_0_rgba(43,37,32,0.18),0_5px_12px_rgba(43,37,32,0.08)] active:translate-y-[2px] transition-transform">
+                    <!-- Отдельный слой обложки с чистым оттенком -->
+                    <div class="absolute inset-0 sleeve-layer-${era.tone} overflow-hidden">
+                      <img src="assets/sleeve-green.jpg" alt="" class="sleeve-img" onerror="this.style.display='none'" />
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-black/5 to-black/15 pointer-events-none"></div>
+
+                    <!-- Полувидимая чёрная пластинка без искажения цветов -->
+                    <div class="absolute left-1/2 -translate-x-1/2 top-2 w-[132px] h-[132px] rounded-full overflow-hidden vinyl-fallback-disc shadow-[0_4px_12px_rgba(0,0,0,0.42)] group-hover:scale-[1.03] transition-transform">
+                      <img src="assets/vinyl.png" alt="" class="vinyl-img" onerror="this.style.display='none'" />
+                    </div>
+
+                    <!-- Нижний фигурный баннер -->
+                    <div class="absolute left-1.5 right-1.5 bottom-2.5 z-10 ribbon-banner-sm px-2.5 py-1.5 flex items-center justify-between gap-1 min-h-[52px]">
+                      ${SMALL_DIAMOND_SVG}
+                      <span class="font-serif font-bold text-[15px] leading-[1.15] text-[#26211C] text-center flex-1">${escapeHtml(era.title).replace(/\n/g, '<br/>')}</span>
+                      ${SMALL_DIAMOND_SVG}
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Кнопка «Режим без звука (по тексту)» -->
+              <button type="button" id="btn-silent-mode" class="vintage-btn w-full rounded-[12px] py-3.5 px-4 flex items-center justify-center gap-2.5 text-[#26211C]">
+                <svg class="w-5 h-5 text-[#2E4A3E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                  <line x1="23" y1="9" x2="17" y2="15"/>
+                  <line x1="17" y1="9" x2="23" y2="15"/>
+                </svg>
+                <span class="font-serif font-bold text-[17px] leading-tight">${t('silentModeBtn')}</span>
+              </button>
+            </div>
+          `;
+
+          document.getElementById('card-daily').addEventListener('click', () => this.startAudioMode('daily'));
+          document.querySelectorAll('.era-card').forEach((card) => {
+            card.addEventListener('click', () => this.startAudioMode(card.getAttribute('data-era')));
+          });
+          document.getElementById('btn-silent-mode').addEventListener('click', () => this.startSilentMode());
+        },
+
+        /* ---- ЭКРАН 2 & 3: ИГРА СО ЗВУКОМ + ПОСЛЕ ОТВЕТА ---- */
+        renderAudioGame(alreadyAnswered = false) {
+          const container = document.getElementById('screen-container');
+          const song = this.session.queue[this.session.index];
+          const progressPct = ((this.session.index + (alreadyAnswered ? 1 : 0)) / this.session.queue.length) * 100;
+          const initialDashOffset = alreadyAnswered
+            ? (RING_CIRC * (1 - Math.max(0, this.session.timeLeftSec) / ROUND_DURATION_SEC)).toFixed(2)
+            : '0';
+
+          container.innerHTML = `
+            <div class="flex flex-col flex-1 animate-fade-up">
+              <!-- Компактная полоса прогресса и управления -->
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <button type="button" id="btn-game-back" class="inline-flex items-center gap-1 text-xs font-bold text-[#26211C]/80 px-2 py-1 rounded-lg hover:bg-[#2B2520]/5 active:scale-95">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                  <span id="game-back-label">${t('backBtn')}</span>
+                </button>
+
+                <div class="flex items-center gap-2">
+                  <span id="game-round-progress" class="text-xs font-bold tracking-wide text-[#2E4A3E] uppercase">
+                    ${t('roundLabel')} ${this.session.index + 1} ${t('ofLabel')} ${this.session.queue.length}
+                  </span>
+                  <div class="w-16 h-1.5 rounded-full bg-[#2B2520]/15 overflow-hidden">
+                    <div id="round-progress-bar" class="h-full bg-[#B85A3A] rounded-full transition-all duration-300" style="width:${Math.max(12, progressPct)}%"></div>
+                  </div>
+                </div>
+
+                <button type="button" id="btn-replay-sound" class="${AudioEngine.isPlaying ? 'eq-playing' : ''} inline-flex items-center gap-1.5 text-xs font-bold text-[#2E4A3E] px-2.5 py-1 rounded-lg border border-[#2E4A3E]/40 bg-[#F8F1E3] active:scale-95">
+                  <span class="inline-flex items-end gap-[2px] h-3 w-3 justify-center">
+                    <span class="eq-bar-1 w-[2.5px] h-full bg-[#2E4A3E] rounded-full origin-bottom"></span>
+                    <span class="eq-bar-2 w-[2.5px] h-full bg-[#B85A3A] rounded-full origin-bottom"></span>
+                    <span class="eq-bar-3 w-[2.5px] h-full bg-[#2E4A3E] rounded-full origin-bottom"></span>
+                  </span>
+                  <span id="game-replay-label">${t('replaySound')}</span>
+                </button>
+              </div>
+
+              <!-- Типографический заголовок (НЕ кнопка!) -->
+              <div id="game-title-block" class="text-center ${alreadyAnswered ? 'mb-2' : 'mb-2.5'}">
+                <h1 id="game-heading-title" class="font-serif font-bold ${alreadyAnswered ? 'text-[23px]' : 'text-[29px]'} leading-tight text-[#26211C] tracking-tight transition-all">
+                  ${t('appTitle')}
+                </h1>
+                <p id="game-heading-sub" class="font-serif text-[14.5px] text-[#26211C]/85 mt-0.5">
+                  ${t('appSubtitle')}
+                </p>
+              </div>
+
+              <!-- Конверт + вращающаяся чёрная пластинка + чистое центральное яблоко с таймером -->
+              <div class="flex justify-center ${alreadyAnswered ? 'mb-3' : 'mb-3.5'}">
+                <div id="sleeve-stage" class="sleeve-stage relative ${alreadyAnswered ? 'w-[168px] h-[168px]' : 'w-[244px] h-[244px]'} rounded-[10px] overflow-hidden border-[1.5px] border-[#2B2520] shadow-[0_6px_16px_rgba(38,33,28,0.22)]">
+                  <!-- Слой обложки с оттенком (ИЗОЛИРОВАН от пластинки!) -->
+                  <div class="absolute inset-0 sleeve-layer-${song.sleeveTone} overflow-hidden">
+                    <img src="assets/sleeve-green.jpg" alt="Обложка пластинки" class="sleeve-img" onerror="this.style.display='none'" />
+                  </div>
+
+                  <!-- Вращающаяся пластинка assets/vinyl.png поверх обложки (без фильтров — идеально чёрная!) -->
+                  <div class="absolute inset-0 flex items-center justify-center p-[4%]">
+                    <div id="vinyl-disc" class="w-full h-full rounded-full overflow-hidden vinyl-fallback-disc vinyl-spin ${alreadyAnswered ? 'vinyl-paused' : ''} shadow-[0_6px_18px_rgba(0,0,0,0.52)]">
+                      <img src="assets/vinyl.png" alt="Виниловая пластинка" class="vinyl-img" onerror="this.style.display='none'" />
+                    </div>
+                  </div>
+
+                  <!-- Неподвижное центральное яблоко: орнамент + SVG-кольцо таймера + живые цифры 9 → 0 сек -->
+                  <div id="vinyl-center-wrap" class="absolute inset-0 flex items-center justify-center p-[4%] pointer-events-none">
+                    ${buildVinylCenterLabel({
+                      secValue: alreadyAnswered ? Math.ceil(Math.max(0, this.session.timeLeftSec)) : ROUND_DURATION_SEC,
+                      isCompact: alreadyAnswered,
+                      dashOffset: initialDashOffset,
+                      circ: RING_CIRC,
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4 кнопки ответа (без дублирования) -->
+              <div id="answer-buttons-list" class="flex flex-col gap-2">
+                ${this.session.options.map((opt) => `
+                  <button
+                    type="button"
+                    data-song-id="${opt.id}"
+                    class="answer-option-btn vintage-btn w-full rounded-[12px] py-2.5 px-4 text-center flex flex-col items-center justify-center relative"
+                  >
+                    <span class="font-serif font-bold text-[18.5px] leading-snug">${escapeHtml(opt.title)}</span>
+                    <span class="font-serif italic text-[13.5px] leading-snug opacity-85">${escapeHtml(opt.artist)}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Слот для «Культурной карточки» и кнопки «Следующий трек →» -->
+              <div id="post-answer-slot"></div>
+
+              <div class="mt-auto">
+                ${renderBottomDivider()}
+              </div>
+            </div>
+          `;
+
+          document.getElementById('btn-game-back').addEventListener('click', () => this.goHome());
+          document.getElementById('btn-replay-sound').addEventListener('click', () => {
+            TelegramBridge.haptic('light');
+            this.resumeVinylSpin();
+            AudioEngine.playSong(song);
+          });
+
+          document.querySelectorAll('.answer-option-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              this.handleAudioAnswer(btn.getAttribute('data-song-id'), false);
+            });
+          });
+
+          if (alreadyAnswered) {
+            this.applyAudioPostAnswerUI();
+          }
+        },
+
+        applyAudioPostAnswerUI() {
+          const song = this.session.queue[this.session.index];
+          const lang = State.data.lang;
+          const card = song.culture[lang] || song.culture.ru;
+
+          const stage = document.getElementById('sleeve-stage');
+          if (stage) {
+            stage.classList.remove('w-[244px]', 'h-[244px]');
+            stage.classList.add('w-[164px]', 'h-[164px]');
+          }
+          const heading = document.getElementById('game-heading-title');
+          if (heading) {
+            heading.classList.remove('text-[29px]');
+            heading.classList.add('text-[22px]');
+          }
+          const secNum = document.getElementById('vinyl-sec-num');
+          if (secNum) {
+            secNum.classList.remove('text-[22px]');
+            secNum.classList.add('text-[15px]');
+          }
+
+          const pBar = document.getElementById('round-progress-bar');
+          if (pBar) {
+            pBar.style.width = `${((this.session.index + 1) / this.session.queue.length) * 100}%`;
+          }
+
+          document.querySelectorAll('.answer-option-btn').forEach((btn) => {
+            btn.disabled = true;
+            const id = btn.getAttribute('data-song-id');
+            if (id === song.id) btn.classList.add('answer-correct');
+            else if (id === this.session.selectedId) btn.classList.add('answer-wrong');
+            else btn.classList.add('answer-muted');
+          });
+
+          const isLast = this.session.index + 1 >= this.session.queue.length;
+          const slot = document.getElementById('post-answer-slot');
+          if (!slot) return;
+
+          slot.innerHTML = `
+            <div class="mt-3 flex flex-col gap-3 animate-fade-up">
+              ${this.buildCulturalCardHtml(card)}
+
+              <button type="button" id="btn-next-track" class="vintage-terracotta-btn w-full rounded-[12px] py-3.5 px-5 font-serif font-bold text-[19px] tracking-wide text-center">
+                ${isLast ? t('showResults') : t('nextTrack')}
+              </button>
+            </div>
+          `;
+
+          document.getElementById('btn-next-track').addEventListener('click', () => this.nextQuestion());
+
+          setTimeout(() => {
+            slot.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 120);
+        },
+
+        buildCulturalCardHtml(card) {
+          return `
+            <section class="vintage-card relative rounded-[14px] px-4 py-4 overflow-hidden text-center">
+              ${renderCornerOrnaments()}
+              <div class="relative z-10">
+                <h2 class="font-serif font-bold text-[21px] leading-tight text-[#26211C]">
+                  ${t('culturalCard')}
+                </h2>
+
+                ${CARD_MINI_DIVIDER}
+
+                <p class="text-[15px] font-bold text-[#26211C] leading-snug">
+                  ${escapeHtml(card.genre)} • ${escapeHtml(card.region)}
+                </p>
+                <p class="text-[14px] text-[#26211C]/85 mt-0.5 leading-snug">
+                  ${t('instrumentsLabel')}: ${escapeHtml(card.instruments)}
+                </p>
+
+                <div class="mt-3 mx-1 rounded-[10px] bg-[#E4A84B] border border-[#2B2520]/25 px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+                  <span class="font-serif font-bold text-[16px] text-[#26211C]">
+                    ${t('wordOfDayLabel')}: ${escapeHtml(card.word)}
+                  </span>
+                </div>
+
+                ${CARD_MINI_DIVIDER}
+              </div>
+            </section>
+          `;
+        },
+
+        /* ---- ЭКРАН 4: РЕЖИМ БЕЗ ЗВУКА (ПО ТЕКСТУ) ---- */
+        renderSilentGame() {
+          const container = document.getElementById('screen-container');
+          const song = this.session.queue[this.session.index];
+          const card = song.culture[State.data.lang] || song.culture.ru;
+          const lyr = song.lyrics;
+          const isAnswered = this.session.answered;
+          const isLast = this.session.index + 1 >= this.session.queue.length;
+          const progressPct = ((this.session.index + (isAnswered ? 1 : 0)) / this.session.queue.length) * 100;
+
+          const blankHtml = isAnswered
+            ? `<span class="inline-block px-2 py-0.5 rounded-md bg-[#2E4A3E] text-[#F8F1E3] font-bold not-italic">${escapeHtml(lyr.blank)}</span>`
+            : `<span class="inline-block min-w-[104px] border-b-2 border-[#B85A3A] bg-[#E4A84B]/25 rounded-t px-2 text-[#B85A3A] font-bold">________</span>`;
+
+          const formattedLyrics =
+            escapeHtml(lyr.lineBefore).replace(/\n/g, '<br/>') +
+            blankHtml +
+            escapeHtml(lyr.lineAfter).replace(/\n/g, '<br/>');
+
+          container.innerHTML = `
+            <div class="flex flex-col flex-1 animate-fade-up">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <button type="button" id="btn-silent-back" class="inline-flex items-center gap-1 text-xs font-bold text-[#26211C]/80 px-2 py-1 rounded-lg hover:bg-[#2B2520]/5">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                  <span>${t('backBtn')}</span>
+                </button>
+
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold tracking-wide text-[#2E4A3E] uppercase">
+                    ${t('roundLabel')} ${this.session.index + 1} ${t('ofLabel')} ${this.session.queue.length}
+                  </span>
+                  <div class="w-16 h-1.5 rounded-full bg-[#2B2520]/15 overflow-hidden">
+                    <div class="h-full bg-[#B85A3A] rounded-full transition-all duration-300" style="width:${Math.max(12, progressPct)}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-center mb-3">
+                <h1 class="font-serif font-bold text-[26px] leading-tight text-[#26211C]">${t('silentTitle')}</h1>
+                <p class="font-serif text-[14px] text-[#26211C]/80 mt-0.5">${t('silentSub')}</p>
+              </div>
+
+              <section class="vintage-card relative rounded-[14px] px-5 py-5 mb-3.5 overflow-hidden text-center">
+                ${renderCornerOrnaments()}
+                <div class="relative z-10">
+                  <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#2E4A3E]/10 border border-[#2E4A3E]/25 text-xs font-bold text-[#2E4A3E] mb-2">
+                    <span>♪</span>
+                    <span>${escapeHtml(song.title)} — ${escapeHtml(song.artist)}</span>
+                  </div>
+
+                  <p class="font-serif italic text-[20px] leading-[1.55] text-[#26211C] my-2">
+                    «${formattedLyrics}»
+                  </p>
+
+                  ${!isAnswered ? `
+                    <div class="mt-3">
+                      ${this.session.hintOpen
+                        ? `<p class="text-[13px] bg-[#E4A84B]/25 border border-[#E4A84B]/60 rounded-lg px-3 py-1.5 text-[#26211C]">${escapeHtml(lyr.hint[State.data.lang] || lyr.hint.ru)}</p>`
+                        : `<button type="button" id="btn-silent-hint" class="text-xs font-bold text-[#B85A3A] underline underline-offset-2">${t('silentHintBtn')}</button>`
+                      }
+                    </div>
+                  ` : ''}
+                </div>
+              </section>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                ${this.session.options.map((word) => {
+                  let extraCls = '';
+                  if (isAnswered) {
+                    if (word === lyr.blank) extraCls = 'answer-correct';
+                    else if (word === this.session.selectedId) extraCls = 'answer-wrong';
+                    else extraCls = 'answer-muted';
+                  }
+                  return `
+                    <button
+                      type="button"
+                      data-word="${escapeHtml(word)}"
+                      ${isAnswered ? 'disabled' : ''}
+                      class="silent-opt-btn vintage-btn rounded-[12px] py-3.5 px-3 font-serif font-bold text-[17px] text-center ${extraCls}"
+                    >
+                      ${escapeHtml(word)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${isAnswered ? `
+                <div class="mt-3.5 flex flex-col gap-3 animate-fade-up">
+                  ${this.buildCulturalCardHtml(card)}
+                  <button type="button" id="btn-silent-next" class="vintage-terracotta-btn w-full rounded-[12px] py-3.5 px-5 font-serif font-bold text-[19px] text-center">
+                    ${isLast ? t('showResults') : t('nextTrack')}
+                  </button>
+                </div>
+              ` : ''}
+
+              <div class="mt-auto">
+                ${renderBottomDivider()}
+              </div>
+            </div>
+          `;
+
+          document.getElementById('btn-silent-back').addEventListener('click', () => this.goHome());
+
+          const hintBtn = document.getElementById('btn-silent-hint');
+          if (hintBtn) {
+            hintBtn.addEventListener('click', () => {
+              TelegramBridge.haptic('light');
+              this.session.hintOpen = true;
+              this.renderSilentGame();
+            });
+          }
+
+          document.querySelectorAll('.silent-opt-btn').forEach((btn) => {
+            btn.addEventListener('click', () => this.handleSilentAnswer(btn.getAttribute('data-word')));
+          });
+
+          const nextBtn = document.getElementById('btn-silent-next');
+          if (nextBtn) {
+            nextBtn.addEventListener('click', () => this.nextQuestion());
+          }
+        },
+
+        /* ---- ЭКРАН ИТОГОВ РАУНДА ---- */
+        renderSummary() {
+          const container = document.getElementById('screen-container');
+          const lang = State.data.lang;
+          const total = this.session.queue.length;
+          const correct = this.session.correctCount;
+
+          container.innerHTML = `
+            <div class="flex flex-col flex-1 justify-center py-2 animate-fade-up">
+              <section class="vintage-card relative rounded-[16px] px-5 py-6 overflow-hidden text-center">
+                ${renderCornerOrnaments()}
+                <div class="relative z-10">
+                  <div class="w-14 h-14 mx-auto rounded-full bg-[#2E4A3E] text-[#F8F1E3] flex items-center justify-center border-2 border-[#E4A84B] shadow mb-3">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                    </svg>
+                  </div>
+
+                  <h1 class="font-serif font-bold text-[26px] text-[#26211C]">${t('summaryTitle')}</h1>
+                  ${CARD_MINI_DIVIDER}
+
+                  <div class="grid grid-cols-2 gap-3 my-4">
+                    <div class="rounded-xl bg-[#F3E9D6] border border-[#2B2520]/30 p-3">
+                      <div class="font-serif font-bold text-[28px] text-[#B85A3A] leading-none">+${this.session.earnedScore}</div>
+                      <div class="text-xs font-bold text-[#26211C]/75 mt-1">${t('summaryEarned')}</div>
+                    </div>
+                    <div class="rounded-xl bg-[#F3E9D6] border border-[#2B2520]/30 p-3">
+                      <div class="font-serif font-bold text-[28px] text-[#2E4A3E] leading-none">${correct} / ${total}</div>
+                      <div class="text-xs font-bold text-[#26211C]/75 mt-1">${t('summaryAccuracy')}</div>
+                    </div>
+                  </div>
+
+                  <div class="text-left mt-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#26211C]/65 text-center mb-2">${t('summaryWords')}</div>
+                    <div class="flex flex-col gap-1.5">
+                      ${this.session.queue.map((s) => {
+                        const c = s.culture[lang] || s.culture.ru;
+                        return `
+                          <div class="rounded-lg bg-[#E4A84B]/45 border border-[#2B2520]/20 px-3 py-1.5 text-[14px] font-serif font-bold text-[#26211C] text-center">
+                            ${escapeHtml(c.word)}
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <div class="flex flex-col gap-2.5 mt-4">
+                <button type="button" id="btn-play-again" class="vintage-terracotta-btn w-full rounded-[12px] py-3.5 font-serif font-bold text-[19px]">
+                  ${t('playAgain')}
+                </button>
+                <button type="button" id="btn-summary-home" class="vintage-btn w-full rounded-[12px] py-3 font-serif font-bold text-[17px] text-[#26211C]">
+                  ${t('toMenu')}
+                </button>
+              </div>
+
+              ${renderBottomDivider()}
+            </div>
+          `;
+
+          document.getElementById('btn-play-again').addEventListener('click', () => {
+            if (this.session.mode === 'silent') this.startSilentMode();
+            else this.startAudioMode(this.session.mode);
+          });
+          document.getElementById('btn-summary-home').addEventListener('click', () => this.goHome());
+        },
+
+        /* ---- ЭКРАН 5: РЕЙТИНГ ---- */
+        renderLeaderboard() {
+          const container = document.getElementById('screen-container');
+          const lang = State.data.lang;
+          const userName = State.data.playerName.trim() || t('defaultPlayerName');
+
+          const getCityName = (cid) => {
+            const c = CITIES.find((x) => x.id === cid) || CITIES[0];
+            return c.name[lang] || c.name.ru;
+          };
+
+          const allPlayers = MOCK_PLAYERS.map((p) => ({ ...p, isMe: false })).concat([
+            { name: userName, cityId: State.data.cityId, score: State.data.score, isMe: true },
+          ]);
+          allPlayers.sort((a, b) => b.score - a.score);
+
+          const cityRanks = CITIES.map((c) => {
+            const isMyCity = c.id === State.data.cityId;
+            return {
+              ...c,
+              totalScore: c.baseScore + (isMyCity ? State.data.score : 0),
+              totalPlayers: c.players + (isMyCity ? 1 : 0),
+              isMyCity,
+            };
+          }).sort((a, b) => b.totalScore - a.totalScore);
+
+          container.innerHTML = `
+            <div class="flex flex-col gap-3.5 pt-1 pb-2 animate-fade-up">
+              <h1 class="font-serif font-bold text-[26px] text-center text-[#26211C] leading-tight">
+                ${t('lbTitle')}
+              </h1>
+
+              <div class="grid grid-cols-2 bg-[#F8F1E3] border-[1.5px] border-[#2B2520] rounded-full p-1 shadow-[0_2px_0_rgba(43,37,32,0.12)]">
+                <button type="button" id="tab-lb-general" class="py-2 rounded-full text-sm font-bold transition-colors ${
+                  this.lbTab === 'general' ? 'bg-[#2E4A3E] text-[#F8F1E3]' : 'text-[#26211C]'
+                }">${t('lbGeneral')}</button>
+                <button type="button" id="tab-lb-cities" class="py-2 rounded-full text-sm font-bold transition-colors ${
+                  this.lbTab === 'cities' ? 'bg-[#2E4A3E] text-[#F8F1E3]' : 'text-[#26211C]'
+                }">${t('lbCities')}</button>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                ${this.lbTab === 'general'
+                  ? allPlayers.map((p, idx) => {
+                      const rank = idx + 1;
+                      const badgeBg = rank === 1 ? 'bg-[#E4A84B] text-[#26211C]' : rank === 2 ? 'bg-[#D6CCB8] text-[#26211C]' : rank === 3 ? 'bg-[#B85A3A] text-[#F8F1E3]' : 'bg-[#F3E9D6] text-[#26211C]';
+                      return `
+                        <div class="rounded-[12px] px-3.5 py-2.5 border-[1.5px] border-[#2B2520] flex items-center justify-between gap-3 ${
+                          p.isMe
+                            ? 'bg-[#2E4A3E] text-[#F8F1E3] shadow-[0_3px_0_rgba(31,53,44,0.3)]'
+                            : 'bg-[#F8F1E3] text-[#26211C] shadow-[0_2px_0_rgba(43,37,32,0.12)]'
+                        }">
+                          <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 h-7 rounded-full ${badgeBg} border border-[#2B2520]/40 flex items-center justify-center font-serif font-bold text-sm shrink-0">
+                              ${rank}
+                            </span>
+                            <div class="min-w-0">
+                              <div class="font-serif font-bold text-[16px] leading-tight truncate">
+                                ${escapeHtml(p.name)} ${p.isMe ? `<span class="text-xs font-sans px-1.5 py-0.5 rounded bg-[#E4A84B] text-[#26211C] ml-1">${t('lbYou')}</span>` : ''}
+                              </div>
+                              <div class="text-xs ${p.isMe ? 'text-[#F8F1E3]/80' : 'text-[#26211C]/70'} truncate">
+                                ${escapeHtml(getCityName(p.cityId))}
+                              </div>
+                            </div>
+                          </div>
+                          <div class="font-serif font-bold text-[18px] shrink-0 ${p.isMe ? 'text-[#E4A84B]' : 'text-[#B85A3A]'}">
+                            ${p.score}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')
+                  : cityRanks.map((c, idx) => {
+                      const rank = idx + 1;
+                      const maxScore = cityRanks[0].totalScore || 1;
+                      const barPct = Math.max(18, Math.round((c.totalScore / maxScore) * 100));
+                      return `
+                        <div class="rounded-[12px] px-4 py-3 border-[1.5px] border-[#2B2520] ${
+                          c.isMyCity
+                            ? 'bg-[#2E4A3E] text-[#F8F1E3] shadow-[0_3px_0_rgba(31,53,44,0.3)]'
+                            : 'bg-[#F8F1E3] text-[#26211C] shadow-[0_2px_0_rgba(43,37,32,0.12)]'
+                        }">
+                          <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                              <span class="w-7 h-7 rounded-full ${rank === 1 ? 'bg-[#E4A84B] text-[#26211C]' : 'bg-[#F3E9D6] text-[#26211C]'} border border-[#2B2520]/40 flex items-center justify-center font-serif font-bold text-sm shrink-0">
+                                ${rank}
+                              </span>
+                              <div class="min-w-0">
+                                <div class="font-serif font-bold text-[17px] leading-tight truncate">
+                                  ${escapeHtml(c.name[lang] || c.name.ru)}
+                                  ${c.isMyCity ? `<span class="text-[11px] font-sans px-1.5 py-0.5 rounded bg-[#E4A84B] text-[#26211C] ml-1">${t('lbYou')}</span>` : ''}
+                                </div>
+                                <div class="text-xs ${c.isMyCity ? 'text-[#F8F1E3]/80' : 'text-[#26211C]/70'}">
+                                  ${c.totalPlayers} ${t('lbPlayers')}
+                                </div>
+                              </div>
+                            </div>
+                            <div class="font-serif font-bold text-[18px] shrink-0 ${c.isMyCity ? 'text-[#E4A84B]' : 'text-[#B85A3A]'}">
+                              ${c.totalScore.toLocaleString('ru-RU')}
+                            </div>
+                          </div>
+                          <div class="mt-2 h-1.5 rounded-full ${c.isMyCity ? 'bg-[#F8F1E3]/20' : 'bg-[#2B2520]/12'} overflow-hidden">
+                            <div class="h-full rounded-full ${c.isMyCity ? 'bg-[#E4A84B]' : 'bg-[#B85A3A]'}" style="width:${barPct}%"></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')
+                }
+              </div>
+            </div>
+          `;
+
+          document.getElementById('tab-lb-general').addEventListener('click', () => {
+            TelegramBridge.haptic('light');
+            this.lbTab = 'general';
+            this.renderLeaderboard();
+          });
+          document.getElementById('tab-lb-cities').addEventListener('click', () => {
+            TelegramBridge.haptic('light');
+            this.lbTab = 'cities';
+            this.renderLeaderboard();
+          });
+        },
+
+        /* ---- ЭКРАН 6: ПРОФИЛЬ ---- */
+        renderProfile() {
+          const container = document.getElementById('screen-container');
+          const lang = State.data.lang;
+          const acc = State.data.totalQuestions > 0
+            ? Math.round((State.data.correctAnswers / State.data.totalQuestions) * 100)
+            : 0;
+          const learnedSongs = SONGS.filter((s) => State.data.learnedWordIds.includes(s.id));
+
+          container.innerHTML = `
+            <div class="flex flex-col gap-3.5 pt-1 pb-2 animate-fade-up">
+              <div class="text-center">
+                <h1 class="font-serif font-bold text-[26px] text-[#26211C] leading-tight">
+                  ${t('profileTitle')}
+                </h1>
+                <div class="inline-flex items-center gap-1.5 mt-1.5 px-3 py-0.5 rounded-full bg-[#E4A84B]/45 border border-[#2B2520]/25 text-xs font-bold text-[#26211C]">
+                  <span>✦</span>
+                  <span>${t('rankLabel')}: ${escapeHtml(getPlayerRank())}</span>
+                </div>
+              </div>
+
+              <!-- Имя игрока -->
+              <section class="vintage-card rounded-[14px] p-3.5">
+                <label for="input-player-name" class="block text-xs font-bold uppercase tracking-wider text-[#26211C]/70 mb-1.5">
+                  ${t('profileNameLabel')}
+                </label>
+                <div class="flex gap-2">
+                  <input
+                    id="input-player-name"
+                    type="text"
+                    maxlength="24"
+                    value="${escapeHtml(State.data.playerName)}"
+                    placeholder="${escapeHtml(t('profileNamePlaceholder'))}"
+                    class="flex-1 min-w-0 rounded-xl bg-[#F3E9D6] border-[1.5px] border-[#2B2520] px-3 py-2 text-[15px] font-bold text-[#26211C] focus:outline-none focus:border-[#2E4A3E]"
+                  />
+                  <button type="button" id="btn-save-name" class="px-4 py-2 rounded-xl bg-[#2E4A3E] text-[#F8F1E3] text-sm font-bold border-[1.5px] border-[#1F352C] active:scale-95 transition-transform">
+                    ${t('profileSave')}
+                  </button>
+                </div>
+              </section>
+
+              <!-- Статистика 2×2 -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="vintage-card rounded-[12px] p-3 text-center">
+                  <div class="font-serif font-bold text-[24px] text-[#B85A3A] leading-none">${State.data.score}</div>
+                  <div class="text-xs font-bold text-[#26211C]/75 mt-1">${t('profileStatsScore')}</div>
+                </div>
+                <div class="vintage-card rounded-[12px] p-3 text-center">
+                  <div class="font-serif font-bold text-[24px] text-[#2E4A3E] leading-none">${State.data.gamesPlayed}</div>
+                  <div class="text-xs font-bold text-[#26211C]/75 mt-1">${t('profileStatsGames')}</div>
+                </div>
+                <div class="vintage-card rounded-[12px] p-3 text-center">
+                  <div class="font-serif font-bold text-[24px] text-[#26211C] leading-none">${acc}%</div>
+                  <div class="text-xs font-bold text-[#26211C]/75 mt-1">${t('profileStatsAcc')}</div>
+                </div>
+                <div class="vintage-card rounded-[12px] p-3 text-center">
+                  <div class="font-serif font-bold text-[24px] text-[#2E4A3E] leading-none">${learnedSongs.length}/${SONGS.length}</div>
+                  <div class="text-xs font-bold text-[#26211C]/75 mt-1">${t('profileStatsWords')}</div>
+                </div>
+              </div>
+
+              <!-- Выбор города -->
+              <section class="vintage-card rounded-[14px] p-3.5">
+                <div class="font-serif font-bold text-[18px] text-[#26211C]">${t('profileCityTitle')}</div>
+                <div class="text-xs text-[#26211C]/75 mb-2.5">${t('profileCitySub')}</div>
+                <div class="flex flex-wrap gap-2">
+                  ${CITIES.map((c) => {
+                    const active = c.id === State.data.cityId;
+                    return `
+                      <button
+                        type="button"
+                        data-city-id="${c.id}"
+                        class="city-select-btn px-3.5 py-2 rounded-xl text-sm font-bold border-[1.5px] transition-all active:scale-95 ${
+                          active
+                            ? 'bg-[#2E4A3E] text-[#F8F1E3] border-[#1F352C] shadow-[0_2px_0_rgba(31,53,44,0.3)]'
+                            : 'bg-[#F3E9D6] text-[#26211C] border-[#2B2520]'
+                        }"
+                      >
+                        ${active ? '✓ ' : ''}${escapeHtml(c.name[lang] || c.name.ru)}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+
+              <!-- Интерактивный словарь «Слова дня» -->
+              <section class="vintage-card rounded-[14px] p-3.5">
+                <div class="font-serif font-bold text-[18px] text-[#26211C]">${t('profileDictTitle')}</div>
+                ${learnedSongs.length === 0
+                  ? `<p class="text-sm text-[#26211C]/70 leading-relaxed mt-1.5">${t('profileDictEmpty')}</p>`
+                  : `<div class="text-xs text-[#26211C]/65 mb-2.5">${t('profileDictHint')}</div>
+                     <div class="flex flex-col gap-1.5">
+                      ${learnedSongs.map((s) => {
+                        const c = s.culture[lang] || s.culture.ru;
+                        const isPlaying = this.previewSongId === s.id;
+                        return `
+                          <button type="button" data-preview-song="${s.id}" class="dict-play-btn w-full text-left rounded-lg bg-[#E4A84B]/45 hover:bg-[#E4A84B]/60 border border-[#2B2520]/25 px-3 py-2 flex items-center justify-between gap-2 active:scale-[0.99] transition-all">
+                            <div class="min-w-0">
+                              <div class="font-serif font-bold text-[14.5px] text-[#26211C] leading-snug">${escapeHtml(c.word)}</div>
+                              <div class="text-[11px] font-bold text-[#26211C]/65 truncate">${escapeHtml(s.title)} • ${escapeHtml(s.artist)}</div>
+                            </div>
+                            <span class="dict-icon w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-[#2B2520]/30 ${isPlaying ? 'bg-[#2E4A3E] text-[#F8F1E3]' : 'bg-[#F8F1E3] text-[#2E4A3E]'}">
+                              ${isPlaying ? '■' : '▶'}
+                            </span>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>`
+                }
+              </section>
+
+              <!-- Переключатель звука -->
+              <section class="vintage-card rounded-[14px] p-3.5 flex items-center justify-between gap-3">
+                <span class="text-sm font-bold text-[#26211C]">${t('profileSoundLabel')}</span>
+                <button
+                  type="button"
+                  id="btn-toggle-sound"
+                  role="switch"
+                  aria-checked="${State.data.soundEnabled}"
+                  class="w-12 h-7 rounded-full border-[1.5px] border-[#2B2520] p-0.5 transition-colors flex items-center ${
+                    State.data.soundEnabled ? 'bg-[#2E4A3E] justify-end' : 'bg-[#D7CBB6] justify-start'
+                  }"
+                >
+                  <span class="w-5 h-5 rounded-full bg-[#F8F1E3] border border-[#2B2520]/40 shadow-sm"></span>
+                </button>
+              </section>
+
+              <button type="button" id="btn-reset-progress" class="w-full py-2.5 rounded-xl border-[1.5px] border-[#B85A3A]/70 text-[#B85A3A] text-sm font-bold hover:bg-[#B85A3A]/10 active:scale-[0.99] transition-all">
+                ${t('profileResetBtn')}
+              </button>
+            </div>
+          `;
+
+          document.getElementById('btn-save-name').addEventListener('click', () => {
+            State.data.playerName = document.getElementById('input-player-name').value.trim();
+            State.save();
+            TelegramBridge.haptic('success');
+            showToast(t('toastNameSaved'), 'pine');
+          });
+
+          document.querySelectorAll('.city-select-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const cid = btn.getAttribute('data-city-id');
+              State.data.cityId = cid;
+              State.save();
+              const cityObj = CITIES.find((x) => x.id === cid);
+              TelegramBridge.haptic('light');
+              showToast(`${t('toastCitySaved')} ${cityObj ? (cityObj.name[lang] || cityObj.name.ru) : ''}`, 'pine');
+              this.renderProfile();
+            });
+          });
+
+          document.querySelectorAll('.dict-play-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const sid = btn.getAttribute('data-preview-song');
+              const songObj = SONGS.find((x) => x.id === sid);
+              if (!songObj) return;
+              TelegramBridge.haptic('light');
+              if (this.previewSongId === sid) {
+                this.previewSongId = null;
+                AudioEngine.stopAll();
+              } else {
+                this.previewSongId = sid;
+                AudioEngine.playSong(songObj, 5.5);
+              }
+              this.updateDictPlayIcons();
+            });
+          });
+
+          document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+            State.data.soundEnabled = !State.data.soundEnabled;
+            if (!State.data.soundEnabled) AudioEngine.stopAll();
+            State.save();
+            TelegramBridge.haptic('light');
+            this.renderProfile();
+          });
+
+          document.getElementById('btn-reset-progress').addEventListener('click', () => {
+            TelegramBridge.haptic('warning');
+            openConfirmModal(t('modalResetTitle'), t('modalResetDesc'), () => {
+              AudioEngine.stopAll();
+              State.resetProgress();
+              this.updateHeader();
+              showToast(t('toastResetDone'), 'terracotta');
+              this.renderProfile();
+            });
+          });
+        },
+
+        updateDictPlayIcons() {
+          document.querySelectorAll('.dict-play-btn').forEach((btn) => {
+            const sid = btn.getAttribute('data-preview-song');
+            const icon = btn.querySelector('.dict-icon');
+            if (!icon) return;
+            const active = this.previewSongId === sid;
+            icon.textContent = active ? '■' : '▶';
+            icon.className = `dict-icon w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-[#2B2520]/30 ${
+              active ? 'bg-[#2E4A3E] text-[#F8F1E3]' : 'bg-[#F8F1E3] text-[#2E4A3E]'
+            }`;
+          });
+        },
+      };
+
+      document.addEventListener('DOMContentLoaded', () => App.init());
+    })();
+  </script>
+</body>
+</html>
