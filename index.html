@@ -134,7 +134,6 @@
     }
 
     /* === ОТТЕНКИ ОБЛОЖКИ (применяются ТОЛЬКО к слою обложки, не затрагивая пластинку!) === */
-    /* Чистая зелёная классика */
     .sleeve-layer-green {
       background-color: #2E4A3E;
     }
@@ -142,7 +141,6 @@
       filter: contrast(1.03) saturate(1.05);
     }
 
-    /* Тёплая медовая охра (Эстрада 2000-х) */
     .sleeve-layer-ochre {
       background-color: #D89D3D;
     }
@@ -158,7 +156,6 @@
       pointer-events: none;
     }
 
-    /* Сочная тёплая терракота (Трек дня, Новое поколение) */
     .sleeve-layer-terracotta {
       background-color: #B85A3A;
     }
@@ -174,7 +171,6 @@
       pointer-events: none;
     }
 
-    /* Глубокий хвойно-изумрудный (Народные и этно) */
     .sleeve-layer-folk {
       background-color: #274438;
     }
@@ -288,7 +284,7 @@
               <rect x="25" y="25" width="14" height="14" stroke="#B85A3A" stroke-width="3" fill="#F3E9D6"/>
               <rect x="29.5" y="29.5" width="5" height="5" fill="#2E4A3E"/>
               <rect x="29.5" y="3" width="5" height="4" fill="#E4A84B"/>
-              <rect x="29.5" y="57" width="5" height="4" fill="#E4A84B"/>
+              <rect x="htm" y="57" width="5" height="4" fill="#E4A84B"/>
               <rect x="3" y="29.5" width="4" height="5" fill="#E4A84B"/>
               <rect x="57" y="29.5" width="4" height="5" fill="#E4A84B"/>
             </g>
@@ -363,12 +359,20 @@
 
   </div>
 
+  <!-- Внешняя база песен (рядом с index.html) -->
+  <script src="tracks.js"></script>
+
   <script>
     (function () {
       'use strict';
 
       /* =========================================================================
-         1. ПЕРЕВОДЫ ИНТЕРФЕЙСА (РУ / БАШ / ТАТ)
+         1. ПОДКЛЮЧЕНИЕ РЕАЛЬНОЙ БАЗЫ ИЗ tracks.js
+         ========================================================================= */
+      const DB_TRACKS = (typeof TRACKS !== 'undefined' && Array.isArray(TRACKS)) ? TRACKS : [];
+
+      /* =========================================================================
+         2. ПЕРЕВОДЫ ИНТЕРФЕЙСА (РУ / БАШ / ТАТ)
          ========================================================================= */
       const I18N = {
         ru: {
@@ -383,6 +387,9 @@
           eraNew: 'Новое\nпоколение',
           eraFolk: 'Народные\nи этно',
           silentModeBtn: 'Режим без звука (по тексту)',
+          silentAvailable: 'доступно',
+          silentEmpty: 'Пока нет песен с вопросами по тексту',
+          dbMissing: 'Файл tracks.js не найден рядом с index.html',
           navPlay: 'Играть',
           navLeaderboard: 'Рейтинг',
           navProfile: 'Профиль',
@@ -400,7 +407,7 @@
           wrongToast: 'Не угадали',
           silentTitle: 'Угадай слово',
           silentSub: 'Режим без звука • По тексту песни',
-          silentHintBtn: 'Перевод строки',
+          silentCountNote: 'Всего доступно вопросов по тексту:',
           summaryTitle: 'Раунд завершён!',
           summaryEarned: 'Набрано очков',
           summaryAccuracy: 'Угадано песен',
@@ -425,7 +432,7 @@
           profileDictTitle: 'Словарь «Слова дня»',
           profileDictHint: 'Нажмите на слово, чтобы послушать мелодию',
           profileDictEmpty: 'Сыграйте хотя бы один раунд, чтобы открыть первые башкирские и татарские слова.',
-          profileSoundLabel: 'Звук мелодий и эффектов',
+          profileSoundLabel: 'Звук песен',
           profileResetBtn: 'Сбросить прогресс',
           modalResetTitle: 'Сбросить прогресс?',
           modalResetDesc: 'Ваши очки, статистика и открытый словарь будут обнулены. Город и язык сохранятся.',
@@ -452,6 +459,9 @@
           eraNew: 'Яңы\nбыуын',
           eraFolk: 'Халыҡ\nһәм этно',
           silentModeBtn: 'Тауышһыҙ режим (текст буйынса)',
+          silentAvailable: 'бар',
+          silentEmpty: 'Текст буйынса һорауҙар әлегә юҡ',
+          dbMissing: 'tracks.js файлы index.html эргәһендә табылманы',
           navPlay: 'Уйнарға',
           navLeaderboard: 'Рейтинг',
           navProfile: 'Профиль',
@@ -469,7 +479,7 @@
           wrongToast: 'Яңылыштығыҙ',
           silentTitle: 'Һүҙҙе тап',
           silentSub: 'Тауышһыҙ режим • Йыр тексы буйынса',
-          silentHintBtn: 'Юлдың тәржемәһе',
+          silentCountNote: 'Текст буйынса барлығы һорауҙар:',
           summaryTitle: 'Раунд тамам!',
           summaryEarned: 'Йыйылған мәрәй',
           summaryAccuracy: 'Дөрөҫ яуаптар',
@@ -494,7 +504,7 @@
           profileDictTitle: '«Көн һүҙе» һүҙлеге',
           profileDictHint: 'Көйҙө тыңлау өсөн һүҙгә баҫығыҙ',
           profileDictEmpty: 'Тәүге башҡорт һәм татар һүҙҙәрен асыу өсөн бер раунд уйнап ҡарағыҙ.',
-          profileSoundLabel: 'Көй һәм тауыш эффекттары',
+          profileSoundLabel: 'Йырҙар тауышы',
           profileResetBtn: 'Һөҙөмтәләрҙе таҙартырға',
           modalResetTitle: 'Прогресты юйырғамы?',
           modalResetDesc: 'Мәрәйҙәр, статистика һәм һүҙлек таҙартыласаҡ. Ҡала һәм тел һаҡлана.',
@@ -521,6 +531,9 @@
           eraNew: 'Яңа\nбуын',
           eraFolk: 'Халык\nһәм этно',
           silentModeBtn: 'Тавышсыз режим (текст буенча)',
+          silentAvailable: 'бар',
+          silentEmpty: 'Текст буенча сораулар әлегә юк',
+          dbMissing: 'tracks.js файлы index.html янында табылмады',
           navPlay: 'Уйнарга',
           navLeaderboard: 'Рейтинг',
           navProfile: 'Профиль',
@@ -538,7 +551,7 @@
           wrongToast: 'Ялгыштыгыз',
           silentTitle: 'Сүзне тап',
           silentSub: 'Тавышсыз режим • Җыр тексты буенча',
-          silentHintBtn: 'Юлның тәрҗемәсе',
+          silentCountNote: 'Текст буенча барлыгы сораулар:',
           summaryTitle: 'Раунд тәмам!',
           summaryEarned: 'Җыелган балл',
           summaryAccuracy: 'Дөрес җаваплар',
@@ -563,7 +576,7 @@
           profileDictTitle: '«Көн сүзе» сүзлеге',
           profileDictHint: 'Көйне тыңлау өчен сүзгә басыгыз',
           profileDictEmpty: 'Беренче башкорт һәм татар сүзләрен ачу өчен бер раунд уйнап карагыз.',
-          profileSoundLabel: 'Көй һәм тавыш эффектлары',
+          profileSoundLabel: 'Җырлар тавышы',
           profileResetBtn: 'Нәтиҗәләрне бетерергә',
           modalResetTitle: 'Прогрессны бетерергәме?',
           modalResetDesc: 'Баллар, статистика һәм сүзлек чистартылачак. Шәһәр һәм тел саклана.',
@@ -581,7 +594,7 @@
       };
 
       /* =========================================================================
-         2. ГОРОДА И ТЕСТОВЫЙ РЕЙТИНГ
+         3. ГОРОДА, ТЕСТОВЫЙ РЕЙТИНГ И СООТВЕТСТВИЕ ЭПОХ ИЗ tracks.js
          ========================================================================= */
       const CITIES = [
         { id: 'ufa', name: { ru: 'Уфа', ba: 'Өфө', tt: 'Уфа' }, baseScore: 18420, players: 412 },
@@ -602,457 +615,74 @@
         { name: 'Динара А.', cityId: 'sterlitamak', score: 310 },
       ];
 
-      /* =========================================================================
-         3. БАЗА ИЗ 20 БАШКИРСКИХ И ТАТАРСКИХ ТРЕКОВ (audio/001.mp3 — audio/020.mp3)
-         ========================================================================= */
-      const TRACKS = [
-        {
-          id: "001",
-          audioUrl: "audio/001.mp3",
-          era: "classic",
-          title: "Уралым",
-          artist: "Фидан Ғафаров",
-          wrongOptions: [
-            { title: "Ағиҙел", artist: "Заки Махмудов" },
-            { title: "Сандугач", artist: "Илһам Шакиров" },
-            { title: "Мәхәббәт моңы", artist: "Хәйдәр Бигичев" }
-          ],
-          lyricQuestion: {
-            line: "Уралым, Уралым, һин бит минең _____!",
-            answer: "ғорурлығым",
-            wrong: ["яҙмышым", "һағынысым", "моңом"]
-          },
-          card: {
-            ru: { origin: "Башкирская лирико-патриотическая песня, Уфа, 1960–1970-е. Неофициальный гимн Урала.", instruments: "Курай, баян, струнные и духовые эстрадного оркестра, фортепиано.", wordOfDay: { word: "моң", meaning: "Напев-тоска; душа мелодии, то, что не переводится одним словом." } },
-            ba: { origin: "Башҡорт лирик-патриотик йыры, Өфө, 1960–1970-се йылдар. Уралдың рәсми булмаған гимны.", instruments: "Ҡурай, баян, эстрада оркестрының ҡыллы һәм тынлы аспаптары, фортепиано.", wordOfDay: { word: "моң", meaning: "Күңелдән сыҡҡан моңло көй, йән ауазы." } },
-            tt: { origin: "Башкорт лирик-патриотик җыры, Уфа, 1960–1970 еллар. Уралның рәсми булмаган гимны.", instruments: "Курай, баян, эстрада оркестрының кыллы һәм тынлы уен кораллары, фортепиано.", wordOfDay: { word: "моң", meaning: "Күңелдән чыккан моңлы көй, җан авазы." } }
-          }
-        },
-        {
-          id: "002",
-          audioUrl: "audio/002.mp3",
-          era: "classic",
-          title: "Һандуғас",
-          artist: "Заки Махмудов",
-          wrongOptions: [
-            { title: "Уралым", artist: "Фидан Ғафаров" },
-            { title: "Туган тел", artist: "Илһам Шакиров" },
-            { title: "Сандугач", artist: "Илһам Шакиров" }
-          ],
-          lyricQuestion: {
-            line: "Һандуғас, һандуғас, моңло итеп _____!",
-            answer: "һайра",
-            wrong: ["бейе", "йоҡла", "ҡайт"]
-          },
-          card: {
-            ru: { origin: "Башкирская эстрадная лирика о соловье, Уфа, 1960–1980-е.", instruments: "Курай, баян, скрипка, фортепиано.", wordOfDay: { word: "һандуғас", meaning: "Соловей; в башкирской поэзии — голос родной земли." } },
-            ba: { origin: "Һандуғас тураһында башҡорт эстрада лирикаһы, Өфө, 1960–1980-се йылдар.", instruments: "Ҡурай, баян, скрипка, фортепиано.", wordOfDay: { word: "һандуғас", meaning: "Моңло ҡош; тыуған ерҙең тауышы." } },
-            tt: { origin: "Сандугач турында башкорт эстрада лирикасы, Уфа, 1960–1980 еллар.", instruments: "Курай, баян, скрипка, фортепиано.", wordOfDay: { word: "һандуғас", meaning: "Башкортча сандугач; туган җирнең моңлы тавышы." } }
-          }
-        },
-        {
-          id: "003",
-          audioUrl: "audio/003.mp3",
-          era: "classic",
-          title: "Сандугач",
-          artist: "Илһам Шакиров",
-          wrongOptions: [
-            { title: "Мәхәббәт моңы", artist: "Хәйдәр Бигичев" },
-            { title: "Һандуғас", artist: "Заки Махмудов" },
-            { title: "Туган тел", artist: "Илһам Шакиров" }
-          ],
-          lyricQuestion: {
-            line: "Сандугачлар _____, күңел моңлана.",
-            answer: "сайрый",
-            wrong: ["оча", "елый", "көлә"]
-          },
-          card: {
-            ru: { origin: "Татарская лирическая песня казанской композиторской школы, 1950–1960-е.", instruments: "Фортепиано, скрипка, баян, камерный ансамбль.", wordOfDay: { word: "сагыну", meaning: "Тоска, светлая печаль по далёкому и родному." } },
-            ba: { origin: "Ҡазан композиторҙар мәктәбенең татар лирик йыры, 1950–1960-сы йылдар.", instruments: "Фортепиано, скрипка, баян, камера ансамбле.", wordOfDay: { word: "сагыну", meaning: "Һағыныу; алыҫтағы туған яҡҡа ынтылыу." } },
-            tt: { origin: "Казан композиторлар мәктәбенең татар лирик җыры, 1950–1960 еллар.", instruments: "Фортепиано, скрипка, баян, камера ансамбле.", wordOfDay: { word: "сагыну", meaning: "Ерактагы туган якка булган моңсу сагыш." } }
-          }
-        },
-        {
-          id: "004",
-          audioUrl: "audio/004.mp3",
-          era: "classic",
-          title: "Туган тел",
-          artist: "Илһам Шакиров",
-          wrongOptions: [
-            { title: "Сандугач", artist: "Илһам Шакиров" },
-            { title: "Уралым", artist: "Фидан Ғафаров" },
-            { title: "Әллүки", artist: "Зилә Сунгатуллина" }
-          ],
-          lyricQuestion: {
-            line: "И туган тел, и _____ тел, әткәм-әнкәмнең теле!",
-            answer: "матур",
-            wrong: ["татлы", "газиз", "кадерле"]
-          },
-          card: {
-            ru: { origin: "Стихи Габдуллы Тукая, начало XX века; мелодия народная. Всенародный гимн родному языку.", instruments: "Хор a cappella, фортепиано или орган; часто поётся всем залом.", wordOfDay: { word: "туган тел", meaning: "Родной язык; дословно — родная речь." } },
-            ba: { origin: "Ғабдулла Туҡай шиғырҙары, XX быуат башы; көйө халыҡтыҡы. Туған телгә дөйөм халыҡ гимны.", instruments: "Хор a cappella, фортепиано йәки орган; йыш ҡына бөтә зал менән йырлана.", wordOfDay: { word: "туган тел", meaning: "Туған тел; әсәң һөйләшкән тел." } },
-            tt: { origin: "Габдулла Тукай шигырьләре, XX гасыр башы; көе халыкныкы. Туган телгә гомумхалык гимны.", instruments: "Хор a cappella, фортепиано яки орган; еш кына бөтен зал белән җырлана.", wordOfDay: { word: "туган тел", meaning: "Туган тел; әти-әниең сөйләшкән тел." } }
-          }
-        },
-        {
-          id: "005",
-          audioUrl: "audio/005.mp3",
-          era: "classic",
-          title: "Мәхәббәт моңы",
-          artist: "Хәйдәр Бигичев",
-          wrongOptions: [
-            { title: "Сандугач", artist: "Илһам Шакиров" },
-            { title: "Туган тел", artist: "Илһам Шакиров" },
-            { title: "Ағиҙел", artist: "Заки Махмудов" }
-          ],
-          lyricQuestion: {
-            line: "Мәхәббәт моңы һәр _____ яңгырый.",
-            answer: "күңелдә",
-            wrong: ["урманда", "күкләрдә", "суларда"]
-          },
-          card: {
-            ru: { origin: "Татарская лирическая песня о любви, Казань, вторая половина XX века; классика татарского вокала.", instruments: "Фортепиано, скрипка, виолончель, баян.", wordOfDay: { word: "мәхәббәт", meaning: "Любовь; в песне — не страсть, а тихая преданность." } },
-            ba: { origin: "Мөхәббәт тураһында татар лирик йыры, Ҡазан, XX быуаттың икенсе яртыһы.", instruments: "Фортепиано, скрипка, виолончель, баян.", wordOfDay: { word: "мәхәббәт", meaning: "Мөхәббәт; йөрәктән сыҡҡан тоғролоҡ." } },
-            tt: { origin: "Мәхәббәт турында татар лирик җыры, Казан, XX гасырның икенче яртысы.", instruments: "Фортепиано, скрипка, виолончель, баян.", wordOfDay: { word: "мәхәббәт", meaning: "Мәхәббәт; йөрәктән чыккан тугрылык." } }
-          }
-        },
-        {
-          id: "006",
-          audioUrl: "audio/006.mp3",
-          era: "2000s",
-          title: "Ағиҙел",
-          artist: "Айдар Галимов",
-          wrongOptions: [
-            { title: "Ҡайындар", artist: "Айдар Галимов" },
-            { title: "Сагыну", artist: "Хәния Фәрхи" },
-            { title: "Язмыш", artist: "Раяз Фасыйхов" }
-          ],
-          lyricQuestion: {
-            line: "Ағиҙел буйҙарында _____ һайрай.",
-            answer: "һандуғас",
-            wrong: ["ҡарағош", "турғай", "ҡурай"]
-          },
-          card: {
-            ru: { origin: "Башкирская эстрадная песня о реке Агидель (Белой), Уфа, 1990–2000-е.", instruments: "Синтезатор, бас-гитара, ударные, курай, баян.", wordOfDay: { word: "Ағиҙел", meaning: "Белая река, главная река Башкортостана; буквально «белый Идель»." } },
-            ba: { origin: "Ағиҙел йылғаһы тураһында башҡорт эстрада йыры, Өфө, 1990–2000-се йылдар.", instruments: "Синтезатор, бас-гитара, һуғыу аспаптары, ҡурай, баян.", wordOfDay: { word: "Ағиҙел", meaning: "Башҡортостандың төп йылғаһы; «аҡ Иҙел»." } },
-            tt: { origin: "Агидел елгасы турында башкорт эстрада җыры, Уфа, 1990–2000 еллар.", instruments: "Синтезатор, бас-гитара, бәрмә уен кораллары, курай, баян.", wordOfDay: { word: "Ағиҙел", meaning: "Башкортстанның төп елгасы; «ак Идел»." } }
-          }
-        },
-        {
-          id: "007",
-          audioUrl: "audio/007.mp3",
-          era: "2000s",
-          title: "Ҡайындар",
-          artist: "Айдар Галимов",
-          wrongOptions: [
-            { title: "Ағиҙел", artist: "Айдар Галимов" },
-            { title: "Әнкәй", artist: "Салават Фәтхетдинов" },
-            { title: "Сагыну", artist: "Хәния Фәрхи" }
-          ],
-          lyricQuestion: {
-            line: "Аҡ ҡайындар буйлап _____ иҫә.",
-            answer: "ел",
-            wrong: ["яңғыр", "ҡар", "моң"]
-          },
-          card: {
-            ru: { origin: "Башкирская эстрадная лирика о берёзах, Уфа, 2000-е.", instruments: "Баян, синтезатор, гитара, ударные, подголосок курая.", wordOfDay: { word: "ҡайын", meaning: "Берёза; дерево-символ родины и девичьей нежности." } },
-            ba: { origin: "Ҡайындар тураһында башҡорт эстрада лирикаһы, Өфө, 2000-се йылдар.", instruments: "Баян, синтезатор, гитара, һуғыу аспаптары, ҡурай.", wordOfDay: { word: "ҡайын", meaning: "Ҡайын ағасы; тыуған яҡтың билдәһе." } },
-            tt: { origin: "Каеннар турында башкорт эстрада лирикасы, Уфа, 2000 еллар.", instruments: "Баян, синтезатор, гитара, бәрмә уен кораллары, курай.", wordOfDay: { word: "ҡайын", meaning: "Башкортча каен; туган якның билгесе." } }
-          }
-        },
-        {
-          id: "008",
-          audioUrl: "audio/008.mp3",
-          era: "2000s",
-          title: "Сагыну",
-          artist: "Хәния Фәрхи",
-          wrongOptions: [
-            { title: "Язмыш", artist: "Раяз Фасыйхов" },
-            { title: "Әнкәй", artist: "Салават Фәтхетдинов" },
-            { title: "Ҡайындар", artist: "Айдар Галимов" }
-          ],
-          lyricQuestion: {
-            line: "Сагыну, сагыну — йөрәктәге _____.",
-            answer: "ут",
-            wrong: ["кар", "җил", "су"]
-          },
-          card: {
-            ru: { origin: "Татарская эстрада 2000-х, Казань и Уфа; песня-тоска по дому.", instruments: "Синтезатор, баян и гармун, бас, драм-машина, скрипичные подкладки.", wordOfDay: { word: "сагыну", meaning: "Тоска по родному; ключевое слово всей татарской лирики." } },
-            ba: { origin: "2000-се йылдар татар эстрадаһы, Ҡазан һәм Өфө; һағыныу йыры.", instruments: "Синтезатор, баян һәм гармун, бас, драм-машина, скрипка.", wordOfDay: { word: "сагыну", meaning: "Һағыныу; туған яҡҡа ынтылған күңел." } },
-            tt: { origin: "2000 еллар татар эстрадасы, Казан һәм Уфа; сагыну җыры.", instruments: "Синтезатор, баян һәм гармун, бас, драм-машина, скрипка.", wordOfDay: { word: "сагыну", meaning: "Туган якка булган моңсу сагыш." } }
-          }
-        },
-        {
-          id: "009",
-          audioUrl: "audio/009.mp3",
-          era: "2000s",
-          title: "Әнкәй",
-          artist: "Салават Фәтхетдинов",
-          wrongOptions: [
-            { title: "Сагыну", artist: "Хәния Фәрхи" },
-            { title: "Ағиҙел", artist: "Айдар Галимов" },
-            { title: "Язмыш", artist: "Раяз Фасыйхов" }
-          ],
-          lyricQuestion: {
-            line: "Әнкәй, әнкәй, _____ әнкәй!",
-            answer: "кадерле",
-            wrong: ["матур", "ялгыз", "ерак"]
-          },
-          card: {
-            ru: { origin: "Татарская эстрадная песня о матери, 2000-е; концертный шлягер.", instruments: "Гармун-талынка, баян, синтезатор, ударные.", wordOfDay: { word: "әнкәй", meaning: "Мамочка; ласковое обращение к матери." } },
-            ba: { origin: "Әсәй тураһында татар эстрада йыры, 2000-се йылдар; концерт шлягеры.", instruments: "Гармун-талынка, баян, синтезатор, һуғыу аспаптары.", wordOfDay: { word: "әнкәй", meaning: "Әсәйкәй; әсәгә иркәләп әйтеү." } },
-            tt: { origin: "Әнкәй турында татар эстрада җыры, 2000 еллар; концерт шлягеры.", instruments: "Гармун-талынка, баян, синтезатор, бәрмә уен кораллары.", wordOfDay: { word: "әнкәй", meaning: "Әнкәй; әнигә иркәләп дәшү." } }
-          }
-        },
-        {
-          id: "010",
-          audioUrl: "audio/010.mp3",
-          era: "2000s",
-          title: "Язмыш",
-          artist: "Раяз Фасыйхов",
-          wrongOptions: [
-            { title: "Әнкәй", artist: "Салават Фәтхетдинов" },
-            { title: "Сагыну", artist: "Хәния Фәрхи" },
-            { title: "Ҡайындар", artist: "Айдар Галимов" }
-          ],
-          lyricQuestion: {
-            line: "Язмышларны _____ алып бара.",
-            answer: "җилләр",
-            wrong: ["сулар", "таңнар", "кошлар"]
-          },
-          card: {
-            ru: { origin: "Татарская эстрадная баллада о судьбе, 2000-е.", instruments: "Синтезатор, скрипка, бас-гитара, ударные.", wordOfDay: { word: "язмыш", meaning: "Судьба, доля; буквально «то, что написано»." } },
-            ba: { origin: "Яҙмыш тураһында татар эстрада балладаһы, 2000-се йылдар.", instruments: "Синтезатор, скрипка, бас-гитара, һуғыу аспаптары.", wordOfDay: { word: "язмыш", meaning: "Яҙмыш, өлөш; «яҙылған» тигәндән." } },
-            tt: { origin: "Язмыш турында татар эстрада балладасы, 2000 еллар.", instruments: "Синтезатор, скрипка, бас-гитара, бәрмә уен кораллары.", wordOfDay: { word: "язмыш", meaning: "Язмыш, өлеш; «язылган» дигәннән." } }
-          }
-        },
-        {
-          id: "011",
-          audioUrl: "audio/011.mp3",
-          era: "newgen",
-          title: "Яратам",
-          artist: "Элвин Грей",
-          wrongOptions: [
-            { title: "Сагынамын", artist: "Ришат Төхвәтуллин" },
-            { title: "Ярат мине", artist: "Илназ Сафиуллин" },
-            { title: "Күзләрең", artist: "Гүзәл Уразова" }
-          ],
-          lyricQuestion: {
-            line: "Мин һине _____, йөрәгем әйтә!",
-            answer: "яратам",
-            wrong: ["онотам", "көтәм", "эҙләйем"]
-          },
-          card: {
-            ru: { origin: "Башкиро-татарский поп из Уфы, 2010–2020-е; хит соцсетей, свадеб и школьных дискотек.", instruments: "Бит и драм-машина, синтезатор, бас, сэмплированный курай.", wordOfDay: { word: "яратам", meaning: "Люблю; звучит одинаково и по-башкирски, и по-татарски." } },
-            ba: { origin: "Өфөнән башҡорт-татар попы, 2010–2020-се йылдар; соцсеттар һәм туйҙар хиты.", instruments: "Бит, драм-машина, синтезатор, бас, ҡурай сэмплы.", wordOfDay: { word: "яратам", meaning: "Яратам; башҡортса ла, татарса ла бер төрлө." } },
-            tt: { origin: "Уфадан башкорт-татар попы, 2010–2020 еллар; соцчелтәрләр һәм туйлар хиты.", instruments: "Бит, драм-машина, синтезатор, бас, курай сэмплы.", wordOfDay: { word: "яратам", meaning: "Яратам; башкортча да, татарча да бер төрле." } }
-          }
-        },
-        {
-          id: "012",
-          audioUrl: "audio/012.mp3",
-          era: "newgen",
-          title: "Буранбай",
-          artist: "Аргымак (ARGYMAK)",
-          wrongOptions: [
-            { title: "Яратам", artist: "Элвин Грей" },
-            { title: "Ярат мине", artist: "Илназ Сафиуллин" },
-            { title: "Сагынамын", artist: "Ришат Төхвәтуллин" }
-          ],
-          lyricQuestion: {
-            line: "Буранбай, Буранбай, _____ ғынаҡайым!",
-            answer: "батыр",
-            wrong: ["һылыу", "ҡошом", "турғай"]
-          },
-          card: {
-            ru: { origin: "Башкирский этно-рок: старинный узун-кюй «Буранбай» в современной аранжировке, Уфа, 2010–2020-е.", instruments: "Курай, думбыра, электрогитара, бас, барабаны.", wordOfDay: { word: "ирек", meaning: "Воля, свобода; главный нерв зауральных узун-кюев." } },
-            ba: { origin: "Башҡорт этно-рокы: боронғо «Буранбай» оҙон көйө хәҙерге аранжировкала, Өфө, 2010–2020-се йылдар.", instruments: "Ҡурай, думбыра, электрогитара, бас, барабандар.", wordOfDay: { word: "ирек", meaning: "Ирек, азатлыҡ; Урал арты оҙон көйҙәренең төп нервы." } },
-            tt: { origin: "Башкорт этно-рокы: борынгы «Буранбай» озын көе заманча аранжировкада, Уфа, 2010–2020 еллар.", instruments: "Курай, думбыра, электрогитара, бас, барабаннар.", wordOfDay: { word: "ирек", meaning: "Ирек, азатлык; Урал арты озын көйләренең төп нервы." } }
-          }
-        },
-        {
-          id: "013",
-          audioUrl: "audio/013.mp3",
-          era: "newgen",
-          title: "Сагынамын",
-          artist: "Ришат Төхвәтуллин",
-          wrongOptions: [
-            { title: "Яратам", artist: "Элвин Грей" },
-            { title: "Күзләрең", artist: "Гүзәл Уразова" },
-            { title: "Ярат мине", artist: "Илназ Сафиуллин" }
-          ],
-          lyricQuestion: {
-            line: "Мин сине _____, кайт әле!",
-            answer: "сагынам",
-            wrong: ["онытам", "көтәм", "яратам"]
-          },
-          card: {
-            ru: { origin: "Татарский поп 2010–2020-х; хит YouTube и коротких видео.", instruments: "Синтезатор, скрипка, бас, ударные, бэк-вокал.", wordOfDay: { word: "сагынамын", meaning: "Скучаю, тоскую по тебе." } },
-            ba: { origin: "2010–2020-се йылдар татар попы; YouTube һәм ҡыҫҡа видеолар хиты.", instruments: "Синтезатор, скрипка, бас, һуғыу аспаптары, бэк-вокал.", wordOfDay: { word: "сагынамын", meaning: "Һағынам; һине һағынып йәшәйем." } },
-            tt: { origin: "2010–2020 еллар татар попы; YouTube һәм кыска видеолар хиты.", instruments: "Синтезатор, скрипка, бас, бәрмә уен кораллары, бэк-вокал.", wordOfDay: { word: "сагынамын", meaning: "Сагынам; сине сагынып яшим." } }
-          }
-        },
-        {
-          id: "014",
-          audioUrl: "audio/014.mp3",
-          era: "newgen",
-          title: "Ярат мине",
-          artist: "Илназ Сафиуллин",
-          wrongOptions: [
-            { title: "Сагынамын", artist: "Ришат Төхвәтуллин" },
-            { title: "Яратам", artist: "Элвин Грей" },
-            { title: "Күзләрең", artist: "Гүзәл Уразова" }
-          ],
-          lyricQuestion: {
-            line: "_____ мине, җаным, ярат мине!",
-            answer: "Ярат",
-            wrong: ["Оныт", "Көт", "Эзлә"]
-          },
-          card: {
-            ru: { origin: "Татарская молодёжная эстрада 2010–2020-х.", instruments: "Синтезатор, гитара, бас, бит, автотюн-подголоски.", wordOfDay: { word: "йөрәк", meaning: "Сердце; в песнях — вместилище любви." } },
-            ba: { origin: "2010–2020-се йылдар татар йәштәр эстрадаһы.", instruments: "Синтезатор, гитара, бас, бит, автотюн.", wordOfDay: { word: "йөрәк", meaning: "Йөрәк; мөхәббәт һаҡланған урын." } },
-            tt: { origin: "2010–2020 еллар татар яшьләр эстрадасы.", instruments: "Синтезатор, гитара, бас, бит, автотюн.", wordOfDay: { word: "йөрәк", meaning: "Йөрәк; мәхәббәт сакланган урын." } }
-          }
-        },
-        {
-          id: "015",
-          audioUrl: "audio/015.mp3",
-          era: "newgen",
-          title: "Күзләрең",
-          artist: "Гүзәл Уразова",
-          wrongOptions: [
-            { title: "Ярат мине", artist: "Илназ Сафиуллин" },
-            { title: "Сагынамын", artist: "Ришат Төхвәтуллин" },
-            { title: "Яратам", artist: "Элвин Грей" }
-          ],
-          lyricQuestion: {
-            line: "Күзләрең, күзләрең — _____ кебек.",
-            answer: "диңгез",
-            wrong: ["урман", "көн", "җил"]
-          },
-          card: {
-            ru: { origin: "Татарский поп 2010–2020-х; танцевальная лирика.", instruments: "Синтезатор, скрипка, бас, ударные.", wordOfDay: { word: "күзләрең", meaning: "Твои глаза; классический образ восточной лирики." } },
-            ba: { origin: "2010–2020-се йылдар татар попы; бейеү лирикаһы.", instruments: "Синтезатор, скрипка, бас, һуғыу аспаптары.", wordOfDay: { word: "күзләрең", meaning: "Күҙҙәрең; көнсығыш лирикаһының төп образы." } },
-            tt: { origin: "2010–2020 еллар татар попы; бию лирикасы.", instruments: "Синтезатор, скрипка, бас, бәрмә уен кораллары.", wordOfDay: { word: "күзләрең", meaning: "Күзләрең; көнчыгыш лирикасының төп образы." } }
-          }
-        },
-        {
-          id: "016",
-          audioUrl: "audio/016.mp3",
-          era: "folk",
-          title: "Уфтанма",
-          artist: "Башҡорт халыҡ йыры",
-          wrongOptions: [
-            { title: "Зөлхизә", artist: "Башҡорт халыҡ йыры" },
-            { title: "Сарман", artist: "Илһам Шакиров" },
-            { title: "Тәфтиләү", artist: "Илһам Шакиров" }
-          ],
-          lyricQuestion: {
-            line: "Уфтанма, уфтанма, уфтанма, _____!",
-            answer: "һылыуҡайым",
-            wrong: ["ҡарағайым", "ғынаҡайым", "йәнҡайым"]
-          },
-          card: {
-            ru: { origin: "Башкирский узун-кюй (протяжная народная песня), Зауралье и юго-восток Башкортостана.", instruments: "Курай соло, свободный ритм без аккомпанемента; иногда думбыра.", wordOfDay: { word: "уфтанма", meaning: "Не вздыхай, не кручинься; утешение в один глагол." } },
-            ba: { origin: "Башҡорт оҙон көйө, Урал арты һәм Башҡортостандың көньяҡ-көнсығышы.", instruments: "Яңғыҙ ҡурай, ирекле ритм, ҡайһы берҙә думбыра.", wordOfDay: { word: "уфтанма", meaning: "Уфтанма, һағышланма; бер һүҙ менән йыуатыу." } },
-            tt: { origin: "Башкорт озын көе, Урал арты һәм Башкортстанның көньяк-көнчыгышы.", instruments: "Ялгыз курай, ирекле ритм, кайвакыт думбыра.", wordOfDay: { word: "уфтанма", meaning: "Уфтанма, көенмә; бер сүз белән юату." } }
-          }
-        },
-        {
-          id: "017",
-          audioUrl: "audio/017.mp3",
-          era: "folk",
-          title: "Ҡара урман",
-          artist: "Башҡорт халыҡ йыры",
-          wrongOptions: [
-            { title: "Уфтанма", artist: "Башҡорт халыҡ йыры" },
-            { title: "Әпипә", artist: "Татар халыҡ йыры" },
-            { title: "Сарман", artist: "Илһам Шакиров" }
-          ],
-          lyricQuestion: {
-            line: "Ҡара урман, ҡара урман, ҡара урман _____!",
-            answer: "моңло",
-            wrong: ["яңғыҙ", "һалҡын", "оҙон"]
-          },
-          card: {
-            ru: { origin: "Протяжная народная песня; бытует и в башкирской, и в татарской традиции.", instruments: "Курай, думбыра, баян; в этно-версиях — гитара и бас.", wordOfDay: { word: "урман", meaning: "Лес; в песне — образ памяти и укрытия." } },
-            ba: { origin: "Оҙон халыҡ йыры; башҡорт һәм татар традицияһында ла йәшәй.", instruments: "Ҡурай, думбыра, баян; этно-версияларҙа гитара һәм бас.", wordOfDay: { word: "урман", meaning: "Урман; хәтер һәм һаҡланыу образы." } },
-            tt: { origin: "Озын халык җыры; башкорт һәм татар традициясендә дә яши.", instruments: "Курай, думбыра, баян; этно-версияләрдә гитара һәм бас.", wordOfDay: { word: "урман", meaning: "Урман; хәтер һәм сыену образы." } }
-          }
-        },
-        {
-          id: "018",
-          audioUrl: "audio/018.mp3",
-          era: "folk",
-          title: "Гөлнәзирә",
-          artist: "Башҡорт халыҡ йыры",
-          wrongOptions: [
-            { title: "Әпипә", artist: "Татар халыҡ йыры" },
-            { title: "Зөлхизә", artist: "Башҡорт халыҡ йыры" },
-            { title: "Су буйлап", artist: "Татар халыҡ йыры" }
-          ],
-          lyricQuestion: {
-            line: "Гөлнәзирә бейей, _____ уйнай!",
-            answer: "думбыра",
-            wrong: ["ҡурай", "баян", "гармун"]
-          },
-          card: {
-            ru: { origin: "Башкирская народная плясовая (кыска-кюй), деревенские гуляния и свадьбы.", instruments: "Думбыра, баян или гармун, курай, барабан либо даф.", wordOfDay: { word: "һылыу", meaning: "Красавица; ласковое «һылыуҡайым» — «моя красотка»." } },
-            ba: { origin: "Башҡорт халыҡ бейеү йыры (ҡыҫҡа көй), ауыл уйындары һәм туйҙар.", instruments: "Думбыра, баян йәки гармун, ҡурай, барабан йәки даф.", wordOfDay: { word: "һылыу", meaning: "Һылыу; «һылыуҡайым» — иркәләп әйтеү." } },
-            tt: { origin: "Башкорт халык бию җыры (кыска көй), авыл уеннары һәм туйлар.", instruments: "Думбыра, баян яки гармун, курай, барабан яки даф.", wordOfDay: { word: "һылыу", meaning: "Башкортча сылу; «һылыуҡайым» — иркәләп дәшү." } }
-          }
-        },
-        {
-          id: "019",
-          audioUrl: "audio/019.mp3",
-          era: "folk",
-          title: "Сарман",
-          artist: "Илһам Шакиров",
-          wrongOptions: [
-            { title: "Тәфтиләү", artist: "Илһам Шакиров" },
-            { title: "Уфтанма", artist: "Башҡорт халыҡ йыры" },
-            { title: "Әпипә", artist: "Татар халыҡ йыры" }
-          ],
-          lyricQuestion: {
-            line: "Сарман буйларында _____ ага.",
-            answer: "сулар",
-            wrong: ["утлар", "җилләр", "моңнар"]
-          },
-          card: {
-            ru: { origin: "Татарская народная лирическая песня, Закамье и Приуралье; названа по селу и речке Сарман.", instruments: "Баян, скрипка, фортепиано; в старых записях — гармун.", wordOfDay: { word: "буйлап", meaning: "Вдоль, по берегу; «Сарман буйларында» — «вдоль Сармана»." } },
-            ba: { origin: "Татар халыҡ лирик йыры, Кама арты һәм Урал буйы; Сарман ауылы һәм йылғаһы исеменән.", instruments: "Баян, скрипка, фортепиано; иҫке яҙмаларҙа гармун.", wordOfDay: { word: "буйлап", meaning: "Буйлап, яр буйлап; «Сарман буйҙарында»." } },
-            tt: { origin: "Татар халык лирик җыры, Кама арты һәм Урал буе; Сарман авылы һәм елгасы исеменнән.", instruments: "Баян, скрипка, фортепиано; иске язмаларда гармун.", wordOfDay: { word: "буйлап", meaning: "Буйлап, яр буенча; «Сарман буйларында»." } }
-          }
-        },
-        {
-          id: "020",
-          audioUrl: "audio/020.mp3",
-          era: "folk",
-          title: "Әпипә",
-          artist: "Татар халыҡ йыры",
-          wrongOptions: [
-            { title: "Гөлнәзирә", artist: "Башҡорт халыҡ йыры" },
-            { title: "Сарман", artist: "Илһам Шакиров" },
-            { title: "Әллүки", artist: "Татар халыҡ йыры" }
-          ],
-          lyricQuestion: {
-            line: "Әпипә, Әпипә, Әпипә, _____, әйдә!",
-            answer: "җаным",
-            wrong: ["йөрәгем", "алтыным", "күзләрем"]
-          },
-          card: {
-            ru: { origin: "Татарская народная плясовая, поволжские деревни; игровая, с притопом и припевом-дразнилкой.", instruments: "Гармун-талынка, баян, балалайка, ложки, бубен.", wordOfDay: { word: "җаным", meaning: "Душа моя; самое тёплое обращение в татарской песне." } },
-            ba: { origin: "Татар халыҡ бейеү йыры, Волга буйы ауылдары; уйынсан, типһеү һәм үртәүле ҡушымта менән.", instruments: "Гармун-талынка, баян, балалайка, ҡалаҡтар, бубен.", wordOfDay: { word: "җаным", meaning: "Йәнем; татар йырындағы иң йылы өндәш." } },
-            tt: { origin: "Татар халык бию җыры, Идел буе авыллары; уенлы, типсү һәм үртәүле кушымта белән.", instruments: "Гармун-талынка, баян, балалайка, кашыклар, бубен.", wordOfDay: { word: "җаным", meaning: "Җаным; татар җырындагы иң җылы дәшү." } }
-          }
-        }
-      ];
+      // Маппинг 4 карточек меню на значения era из tracks.js
+      const ERA_GROUPS = {
+        classic: ['retro_folk', 'classic'],
+        '2000s': ['classic_estrada', '2010s_estrada', '2000s'],
+        newgen: ['newgen'],
+        folk: ['modern_ethno', 'folk'],
+      };
+
+      const ERA_ROUND_SIZE = 5;
+
+      function getTracksForEra(eraButtonId) {
+        const allowed = ERA_GROUPS[eraButtonId] || [eraButtonId];
+        const filtered = DB_TRACKS.filter((tr) => allowed.includes(tr.era));
+        return filtered.length > 0 ? filtered : DB_TRACKS.slice();
+      }
+
+      function getSilentTracks() {
+        return DB_TRACKS.filter(
+          (tr) => tr && tr.lyricQuestion !== null && tr.lyricQuestion !== undefined && tr.lyricQuestion.line && tr.lyricQuestion.answer
+        );
+      }
 
       function getSleeveTone(era) {
-        if (era === '2000s') return 'ochre';
+        if (era === 'classic_estrada' || era === '2010s_estrada' || era === '2000s') return 'ochre';
         if (era === 'newgen') return 'terracotta';
-        if (era === 'folk') return 'folk';
+        if (era === 'modern_ethno' || era === 'folk') return 'folk';
         return 'green';
+      }
+
+      // Универсальный ридер культурной карточки: поддерживает и формат tracks.js (card.origin[lang]),
+      // и формат card[lang], всегда с запасным откатом на 'ru'
+      function getLocalizedCard(track, lang) {
+        const card = (track && track.card) ? track.card : {};
+        const isLangNested = !!(card.ru || card.ba || card.tt) && !card.origin;
+
+        if (isLangNested) {
+          const cur = card[lang] || {};
+          const ru = card.ru || {};
+          const origin = cur.origin || ru.origin || '';
+          const rawInst = cur.instruments !== undefined && cur.instruments !== '' ? cur.instruments : ru.instruments;
+          const instruments = Array.isArray(rawInst) ? rawInst.join(', ') : (rawInst || '');
+          const curW = cur.wordOfDay || {};
+          const ruW = ru.wordOfDay || {};
+          const word = curW.word || ruW.word || '';
+          const meaning = curW.meaning || curW[lang] || ruW.meaning || ruW.ru || '';
+          return { origin, instruments, wordOfDay: { word, meaning } };
+        }
+
+        const originObj = card.origin || {};
+        const origin = (typeof originObj === 'string')
+          ? originObj
+          : (originObj[lang] || originObj.ru || '');
+
+        const instObj = card.instruments || {};
+        let rawInst = instObj;
+        if (instObj && !Array.isArray(instObj) && typeof instObj === 'object') {
+          rawInst = (instObj[lang] && instObj[lang].length) ? instObj[lang] : (instObj.ru || []);
+        }
+        const instruments = Array.isArray(rawInst) ? rawInst.join(', ') : (rawInst || '');
+
+        const wod = card.wordOfDay || {};
+        const word = wod.word || '';
+        let meaning = wod[lang] || wod.meaning || wod.ru || '';
+        if (lang !== 'ru' && meaning && word && meaning.trim().toLowerCase() === word.trim().toLowerCase() && wod.ru) {
+          meaning = `${meaning} (${wod.ru})`;
+        }
+
+        return { origin, instruments, wordOfDay: { word, meaning } };
       }
 
       /* =========================================================================
@@ -1101,7 +731,7 @@
       };
 
       /* =========================================================================
-         5. HTML5 AUDIO ПЛЕЕР (РЕАЛЬНЫЕ MP3 + ПРЕДЗАГРУЗКА + РАЗБЛОКИРОВКА iOS/TG)
+         5. HTML5 AUDIO ПЛЕЕР (РЕАЛЬНЫЕ MP3 + РАЗБЛОКИРОВКА ДЛЯ TELEGRAM + ПРЕДЗАГРУЗКА)
          ========================================================================= */
       const SILENT_WAV_DATA_URI =
         'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -1109,6 +739,7 @@
       const AudioEngine = {
         player: null,
         preloader: null,
+        unlockCtx: null,
         unlocked: false,
         playToken: 0,
         endTimer: null,
@@ -1125,6 +756,8 @@
 
           this.preloader = new Audio();
           this.preloader.preload = 'auto';
+          this.preloader.setAttribute('playsinline', '');
+          this.preloader.volume = 0.9;
         },
 
         setPlaying(flag) {
@@ -1132,10 +765,20 @@
           if (typeof this.onStateChange === 'function') this.onStateChange(flag);
         },
 
-        // Разблокировка аудио на iPhone и в Telegram WebView по первому нажатию пользователя
-        unlockSilent() {
+        // Разблокировка аудиоконтекста и HTML5 Audio при первом нажатии пользователя (iOS / Telegram WebView)
+        unlockAudio(playSilentProbe = true) {
           this.init();
-          if (this.unlocked || this.isPlaying) return;
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) {
+              if (!this.unlockCtx) this.unlockCtx = new Ctx();
+              if (this.unlockCtx.state === 'suspended') {
+                this.unlockCtx.resume().catch(() => {});
+              }
+            }
+          } catch (e) {}
+
+          if (this.unlocked || !playSilentProbe || this.isPlaying) return;
           try {
             const p = this.player;
             p.src = SILENT_WAV_DATA_URI;
@@ -1155,12 +798,20 @@
           } catch (e) {}
         },
 
-        // Фоновая предзагрузка следующего трека в кэш браузера, чтобы он стартовал без пауз
+        resolveUrl(url) {
+          try {
+            return new URL(url, window.location.href).href;
+          } catch (e) {
+            return url;
+          }
+        },
+
+        // Предзагрузка следующего трека раунда заранее
         preloadTrack(track) {
           this.init();
           if (!track || !track.audioUrl) return;
           try {
-            const targetUrl = new URL(track.audioUrl, window.location.href).href;
+            const targetUrl = this.resolveUrl(track.audioUrl);
             if (this.preloader.src === targetUrl) return;
             this.preloader.src = track.audioUrl;
             this.preloader.load();
@@ -1193,9 +844,10 @@
           this.setPlaying(false);
         },
 
-        // Синхронный запуск HTML5 Audio прямо из обработчика клика (гарантирует работу на iOS/Telegram)
+        // Синхронное воспроизведение MP3 из обработчика клика
         playTrack(track, options = {}) {
           this.init();
+          this.unlockAudio(false);
           this.stopAll();
 
           const { maxSeconds = 9.4, onStarted = null, onError = null } = options;
@@ -1215,6 +867,14 @@
           if (!State.data.soundEnabled || !track || !track.audioUrl) {
             fireStarted();
             return;
+          }
+
+          // Если трек уже предзагружен в preloader, меняем плееры местами для мгновенного старта
+          const targetUrl = this.resolveUrl(track.audioUrl);
+          if (this.preloader && this.preloader.src === targetUrl && this.preloader.readyState >= 2) {
+            const oldPlayer = this.player;
+            this.player = this.preloader;
+            this.preloader = oldPlayer;
           }
 
           const p = this.player;
@@ -1246,10 +906,12 @@
               if (typeof onError === 'function') onError();
             };
 
-            p.src = track.audioUrl;
+            if (p.src !== targetUrl) {
+              p.src = track.audioUrl;
+            }
             p.currentTime = 0;
 
-            // Страховка на случай медленной сети, чтобы раунд никогда не завис
+            // Страховка, чтобы раунд стартовал даже при очень медленном соединении
             this.fallbackStartTimer = setTimeout(() => {
               fireStarted();
             }, 1800);
@@ -1326,25 +988,62 @@
       };
 
       /* =========================================================================
-         7. ВСПОМОГАТЕЛЬНЫЕ SVG-ОРНАМЕНТЫ И КОМПОНЕНТЫ
+         7. ХЕЛПЕРЫ: ФИШЕР — ЙЕЙТС, ХЭШ ДАТЫ YYYY-MM-DD ДЛЯ «ТРЕКА ДНЯ», SVG
          ========================================================================= */
       function t(key) {
         const pack = I18N[State.data.lang] || I18N.ru;
         return pack[key] !== undefined ? pack[key] : (I18N.ru[key] || key);
       }
 
-      function todayKey() {
+      // Текущая дата строго в формате YYYY-MM-DD
+      function todayDateStr() {
         const d = new Date();
-        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
       }
 
-      function shuffle(arr) {
+      // Детерминированный хэш строки (FNV-1a 32-bit)
+      function hashString(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      }
+
+      // Детерминированный ГПСЧ (Mulberry32) от сида
+      function createSeededRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let r = Math.imul(a ^ (a >>> 15), 1 | a);
+          r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+          return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Алгоритм Фишера — Йейтса (с опциональным ГПСЧ)
+      function shuffle(arr, rngFn = Math.random) {
         const copy = arr.slice();
         for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
+          const j = Math.floor(rngFn() * (i + 1));
           [copy[i], copy[j]] = [copy[j], copy[i]];
         }
         return copy;
+      }
+
+      // Единые 3 песни дня для всех игроков на текущую дату YYYY-MM-DD
+      function getDailyTracks() {
+        if (DB_TRACKS.length === 0) return [];
+        const dateKey = todayDateStr();
+        const seed = hashString(`daily_challenge_${dateKey}`);
+        const rng = createSeededRng(seed);
+        const shuffled = shuffle(DB_TRACKS, rng);
+        return shuffled.slice(0, Math.min(3, shuffled.length));
       }
 
       function escapeHtml(str) {
@@ -1364,7 +1063,6 @@
         return ranks[0];
       }
 
-      // Малый ромб для баннеров эпох
       const SMALL_DIAMOND_SVG = `
         <svg class="w-3 h-3 shrink-0" viewBox="0 0 20 20" fill="none">
           <path d="M10 1L19 10L10 19L1 10L10 1Z" fill="#B85A3A"/>
@@ -1373,7 +1071,6 @@
         </svg>
       `;
 
-      // Башкирско-татарский орнамент для центрального яблока пластинки (как на макете 1)
       const LABEL_ORNAMENT_SVG = `
         <svg viewBox="0 0 48 48" class="w-full h-full" fill="none">
           <g transform="translate(24 24) rotate(45) translate(-24 -24)">
@@ -1391,7 +1088,6 @@
         </svg>
       `;
 
-      // Сборка неподвижного центрального яблока пластинки с кольцом таймера (идеально чисто, без наложения на вращающийся рисунок)
       function buildVinylCenterLabel({ secValue, isCompact = false, isStaticPreview = false, dashOffset = 0, circ = 270.18 }) {
         const numSize = isStaticPreview ? 'text-[13px]' : isCompact ? 'text-[16px]' : 'text-[22px]';
         const secSize = isStaticPreview ? 'text-[8px]' : isCompact ? 'text-[9px]' : 'text-[11px]';
@@ -1400,7 +1096,6 @@
 
         return `
           <div class="w-[43.5%] h-[43.5%] rounded-full relative flex flex-col items-center justify-center shadow-[0_0_0_1px_rgba(38,33,28,0.35),inset_0_1px_3px_rgba(255,244,214,0.45)]" style="background: radial-gradient(circle at 42% 35%, #EBB65A 0%, #E0A244 72%, #D49237 100%);">
-            <!-- Кремовое кольцо ободка + терракотовая дуга таймера #B85A3A -->
             <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="43" fill="none" stroke="#F3E6C8" stroke-width="6.5"/>
               <circle
@@ -1416,7 +1111,6 @@
               />
             </svg>
 
-            <!-- Орнамент сверху + живой таймер снизу (строго как на макете 1) -->
             <div class="relative z-10 flex flex-col items-center justify-center w-full h-full pt-[9%] pb-[10%]">
               <div class="${ornSize} shrink-0 flex items-center justify-center">
                 ${LABEL_ORNAMENT_SVG}
@@ -1480,7 +1174,6 @@
         </div>
       `;
 
-      // Toast
       let toastTimeout = null;
       function showToast(text, tone = 'pine') {
         const box = document.getElementById('toast-box');
@@ -1549,7 +1242,6 @@
           selectedId: null,
           timedOut: false,
           options: [],
-          hintOpen: false,
           timerRaf: null,
           roundStartMs: 0,
           timeLeftSec: ROUND_DURATION_SEC,
@@ -1577,12 +1269,10 @@
         },
 
         bindStaticEvents() {
-          // Тихая разблокировка звука при первом касании (если нажали не на карточку категории)
+          // Разблокировка аудиоконтекста при первом касании экрана
           const unlockOnce = (e) => {
-            if (e.target && e.target.closest('#card-daily, .era-card, #btn-replay-sound, .dict-play-btn')) {
-              return;
-            }
-            AudioEngine.unlockSilent();
+            const isPlayTrigger = e.target && e.target.closest('#card-daily, .era-card, #btn-replay-sound, .dict-play-btn');
+            AudioEngine.unlockAudio(!isPlayTrigger);
           };
           document.addEventListener('pointerdown', unlockOnce, { once: true, passive: true });
 
@@ -1703,16 +1393,22 @@
 
         /* ---- ЗАПУСК ИГРЫ ---- */
         startAudioMode(mode) {
+          AudioEngine.unlockAudio(false);
           this.stopActiveRound();
+
+          if (DB_TRACKS.length === 0) {
+            showToast(t('dbMissing'), 'terracotta');
+            return;
+          }
+
           TelegramBridge.haptic('medium');
 
           let queue = [];
           if (mode === 'daily') {
-            const daySeed = new Date().getDate() + new Date().getMonth() * 31;
-            const rotated = TRACKS.slice(daySeed % TRACKS.length).concat(TRACKS.slice(0, daySeed % TRACKS.length));
-            queue = rotated.slice(0, 3);
+            queue = getDailyTracks();
           } else {
-            queue = shuffle(TRACKS.filter((tr) => tr.era === mode));
+            const pool = getTracksForEra(mode);
+            queue = shuffle(pool).slice(0, Math.min(ERA_ROUND_SIZE, pool.length));
           }
 
           if (!State.data.soundEnabled) {
@@ -1729,7 +1425,6 @@
             selectedId: null,
             timedOut: false,
             options: [],
-            hintOpen: false,
             timerRaf: null,
             roundStartMs: 0,
             timeLeftSec: ROUND_DURATION_SEC,
@@ -1741,12 +1436,23 @@
 
         prepareCurrentAudioQuestion() {
           const track = this.session.queue[this.session.index];
-          const wrongOpts = (track.wrongOptions || []).map((w, idx) => ({
+
+          // Формируем 3 неверных варианта из track.wrongOptions (при нехватке добираем из базы)
+          const rawWrong = Array.isArray(track.wrongOptions) ? track.wrongOptions.slice(0, 3) : [];
+          if (rawWrong.length < 3) {
+            const extras = shuffle(DB_TRACKS.filter((tr) => tr.id !== track.id));
+            for (let i = 0; i < extras.length && rawWrong.length < 3; i++) {
+              rawWrong.push({ title: extras[i].title, artist: extras[i].artist });
+            }
+          }
+
+          const wrongOpts = rawWrong.map((w, idx) => ({
             id: `${track.id}_w${idx}`,
             title: w.title,
             artist: w.artist,
             isCorrect: false,
           }));
+
           const correctOpt = {
             id: track.id,
             title: track.title,
@@ -1754,6 +1460,7 @@
             isCorrect: true,
           };
 
+          // Перемешивание 4 вариантов по алгоритму Фишера — Йейтса
           this.session.options = shuffle([correctOpt, ...wrongOpts]);
           this.session.answered = false;
           this.session.selectedId = null;
@@ -1763,7 +1470,7 @@
           this.updateBottomNav();
           this.renderAudioGame(false);
 
-          // Запуск реального MP3 прямо внутри пользовательского жеста (разблокирует звук на iOS/Telegram)
+          // Синхронный запуск MP3 прямо из жеста пользователя
           AudioEngine.playTrack(track, {
             maxSeconds: ROUND_DURATION_SEC + 0.4,
             onStarted: () => {
@@ -1779,7 +1486,7 @@
             },
           });
 
-          // Фоновая предзагрузка следующего трека в очереди
+          // Заранее предзагружаем следующий трек раунда
           const nextTrack = this.session.queue[this.session.index + 1];
           if (nextTrack) {
             AudioEngine.preloadTrack(nextTrack);
@@ -1787,12 +1494,26 @@
         },
 
         startSilentMode() {
+          AudioEngine.unlockAudio(true);
           this.stopActiveRound();
+
+          if (DB_TRACKS.length === 0) {
+            showToast(t('dbMissing'), 'terracotta');
+            return;
+          }
+
+          const available = getSilentTracks();
+          if (available.length === 0) {
+            showToast(t('silentEmpty'), 'ochre');
+            return;
+          }
+
           TelegramBridge.haptic('medium');
+          const queue = shuffle(available).slice(0, Math.min(ERA_ROUND_SIZE, available.length));
 
           this.session = {
             mode: 'silent',
-            queue: shuffle(TRACKS).slice(0, 5),
+            queue,
             index: 0,
             earnedScore: 0,
             correctCount: 0,
@@ -1800,7 +1521,6 @@
             selectedId: null,
             timedOut: false,
             options: [],
-            hintOpen: false,
             timerRaf: null,
             roundStartMs: 0,
             timeLeftSec: ROUND_DURATION_SEC,
@@ -1812,10 +1532,13 @@
 
         prepareCurrentSilentQuestion() {
           const track = this.session.queue[this.session.index];
-          this.session.options = shuffle([track.lyricQuestion.answer, ...track.lyricQuestion.wrong]);
+          const lq = track.lyricQuestion;
+          const wrongs = Array.isArray(lq.wrongOptions)
+            ? lq.wrongOptions
+            : (Array.isArray(lq.wrong) ? lq.wrong : []);
+          this.session.options = shuffle([lq.answer, ...wrongs]);
           this.session.answered = false;
           this.session.selectedId = null;
-          this.session.hintOpen = false;
           this.updateBottomNav();
           this.renderSilentGame();
         },
@@ -1910,6 +1633,7 @@
             this.session.timerRaf = null;
           }
 
+          // Останавливаем звук сразу после ответа игрока
           AudioEngine.stopAll();
           this.smoothStopVinyl();
 
@@ -1982,7 +1706,7 @@
             this.stopActiveRound();
             State.data.gamesPlayed += 1;
             if (this.session.mode === 'daily') {
-              State.data.dailyCompletedDate = todayKey();
+              State.data.dailyCompletedDate = todayDateStr();
             }
             State.save();
             this.view = 'summary';
@@ -2008,7 +1732,8 @@
         /* ---- ЭКРАН 1: ГЛАВНОЕ МЕНЮ ---- */
         renderHome() {
           const container = document.getElementById('screen-container');
-          const dailyDone = State.data.dailyCompletedDate === todayKey();
+          const dailyDone = State.data.dailyCompletedDate === todayDateStr();
+          const silentCount = getSilentTracks().length;
 
           const eras = [
             { id: 'classic', title: t('eraClassic'), tone: 'green' },
@@ -2020,31 +1745,32 @@
           container.innerHTML = `
             <div class="flex flex-col gap-3.5 pt-1 pb-2 animate-fade-up">
 
+              ${DB_TRACKS.length === 0 ? `
+                <div class="rounded-[12px] bg-[#B85A3A]/15 border-[1.5px] border-[#B85A3A] px-3.5 py-2.5 text-center text-sm font-bold text-[#8C3F26]">
+                  ${t('dbMissing')}
+                </div>
+              ` : ''}
+
               <!-- Карточка «Трек дня» -->
               <button type="button" id="card-daily" class="group relative w-full h-[216px] rounded-[14px] overflow-hidden border-[1.5px] border-[#2B2520] shadow-[0_4px_0_rgba(43,37,32,0.18),0_8px_16px_rgba(43,37,32,0.1)] text-center active:translate-y-[2px] transition-transform">
-                <!-- Слой обложки с тёплым терракотовым оттенком (без влияния на пластинку!) -->
                 <div class="absolute inset-0 sleeve-layer-terracotta overflow-hidden">
                   <img src="assets/sleeve-green.jpg" alt="" class="sleeve-img" onerror="this.style.display='none'" />
                 </div>
                 <div class="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/15 pointer-events-none"></div>
 
-                <!-- Чистая чёрная пластинка по центру сверху -->
                 <div class="absolute left-1/2 -translate-x-1/2 top-2 w-[176px] h-[176px] rounded-full overflow-hidden vinyl-fallback-disc shadow-[0_6px_16px_rgba(0,0,0,0.45)] group-hover:scale-[1.02] transition-transform">
                   <img src="assets/vinyl.png" alt="Винил" class="vinyl-img" onerror="this.style.display='none'" />
-                  <!-- Чистое центральное яблоко с орнаментом и 9 сек -->
                   <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
                     ${buildVinylCenterLabel({ secValue: 9, isStaticPreview: true, circ: RING_CIRC })}
                   </div>
                 </div>
 
-                <!-- Бейдж «Пройдено сегодня» -->
                 ${dailyDone ? `
                   <div class="absolute top-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full bg-[#2E4A3E] text-[#F8F1E3] text-[11px] font-bold border border-[#F8F1E3]/50 shadow-md">
                     ✓ ${t('dailyDone')}
                   </div>
                 ` : ''}
 
-                <!-- Фигурный кремовый баннер «Трек дня» -->
                 <div class="absolute left-3 right-3 bottom-3 z-10 ribbon-banner px-5 py-2.5 flex items-center justify-between gap-2">
                   ${SMALL_DIAMOND_SVG}
                   <div class="flex-1 min-w-0">
@@ -2059,18 +1785,15 @@
               <div class="grid grid-cols-2 gap-3.5">
                 ${eras.map((era) => `
                   <button type="button" data-era="${era.id}" class="era-card group relative h-[142px] rounded-[12px] overflow-hidden border-[1.5px] border-[#2B2520] shadow-[0_3px_0_rgba(43,37,32,0.18),0_5px_12px_rgba(43,37,32,0.08)] active:translate-y-[2px] transition-transform">
-                    <!-- Отдельный слой обложки с чистым оттенком -->
                     <div class="absolute inset-0 sleeve-layer-${era.tone} overflow-hidden">
                       <img src="assets/sleeve-green.jpg" alt="" class="sleeve-img" onerror="this.style.display='none'" />
                     </div>
                     <div class="absolute inset-0 bg-gradient-to-b from-black/5 to-black/15 pointer-events-none"></div>
 
-                    <!-- Полувидимая чёрная пластинка без искажения цветов -->
                     <div class="absolute left-1/2 -translate-x-1/2 top-2 w-[132px] h-[132px] rounded-full overflow-hidden vinyl-fallback-disc shadow-[0_4px_12px_rgba(0,0,0,0.42)] group-hover:scale-[1.03] transition-transform">
                       <img src="assets/vinyl.png" alt="" class="vinyl-img" onerror="this.style.display='none'" />
                     </div>
 
-                    <!-- Нижний фигурный баннер -->
                     <div class="absolute left-1.5 right-1.5 bottom-2.5 z-10 ribbon-banner-sm px-2.5 py-1.5 flex items-center justify-between gap-1 min-h-[52px]">
                       ${SMALL_DIAMOND_SVG}
                       <span class="font-serif font-bold text-[15px] leading-[1.15] text-[#26211C] text-center flex-1">${escapeHtml(era.title).replace(/\n/g, '<br/>')}</span>
@@ -2081,13 +1804,18 @@
               </div>
 
               <!-- Кнопка «Режим без звука (по тексту)» -->
-              <button type="button" id="btn-silent-mode" class="vintage-btn w-full rounded-[12px] py-3.5 px-4 flex items-center justify-center gap-2.5 text-[#26211C]">
+              <button type="button" id="btn-silent-mode" class="vintage-btn w-full rounded-[12px] py-3.5 px-4 flex items-center justify-center gap-2 text-[#26211C] ${silentCount === 0 ? 'opacity-65' : ''}">
                 <svg class="w-5 h-5 text-[#2E4A3E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M11 5L6 9H2v6h4l5 4V5z"/>
                   <line x1="23" y1="9" x2="17" y2="15"/>
                   <line x1="17" y1="9" x2="23" y2="15"/>
                 </svg>
-                <span class="font-serif font-bold text-[17px] leading-tight">${t('silentModeBtn')}</span>
+                <span class="font-serif font-bold text-[16.5px] leading-tight">${t('silentModeBtn')}</span>
+                ${silentCount > 0 && silentCount < ERA_ROUND_SIZE ? `
+                  <span class="shrink-0 text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-[#E4A84B]/55 border border-[#2B2520]/25 text-[#26211C]">
+                    ${t('silentAvailable')}: ${silentCount}
+                  </span>
+                ` : ''}
               </button>
             </div>
           `;
@@ -2147,22 +1875,19 @@
                 </p>
               </div>
 
-              <!-- Конверт + вращающаяся чёрная пластинка + чистое центральное яблоко с таймером -->
+              <!-- Конверт + вращающаяся чёрная пластинка + центральное яблоко с таймером -->
               <div class="flex justify-center ${alreadyAnswered ? 'mb-3' : 'mb-3.5'}">
                 <div id="sleeve-stage" class="sleeve-stage relative ${alreadyAnswered ? 'w-[168px] h-[168px]' : 'w-[244px] h-[244px]'} rounded-[10px] overflow-hidden border-[1.5px] border-[#2B2520] shadow-[0_6px_16px_rgba(38,33,28,0.22)]">
-                  <!-- Слой обложки с оттенком (ИЗОЛИРОВАН от пластинки!) -->
                   <div class="absolute inset-0 sleeve-layer-${sleeveTone} overflow-hidden">
                     <img src="assets/sleeve-green.jpg" alt="Обложка пластинки" class="sleeve-img" onerror="this.style.display='none'" />
                   </div>
 
-                  <!-- Вращающаяся пластинка assets/vinyl.png поверх обложки (без фильтров — идеально чёрная!) -->
                   <div class="absolute inset-0 flex items-center justify-center p-[4%]">
                     <div id="vinyl-disc" class="w-full h-full rounded-full overflow-hidden vinyl-fallback-disc vinyl-spin ${alreadyAnswered ? 'vinyl-paused' : ''} shadow-[0_6px_18px_rgba(0,0,0,0.52)]">
                       <img src="assets/vinyl.png" alt="Виниловая пластинка" class="vinyl-img" onerror="this.style.display='none'" />
                     </div>
                   </div>
 
-                  <!-- Неподвижное центральное яблоко: орнамент + SVG-кольцо таймера + живые цифры 9 → 0 сек -->
                   <div id="vinyl-center-wrap" class="absolute inset-0 flex items-center justify-center p-[4%] pointer-events-none">
                     ${buildVinylCenterLabel({
                       secValue: alreadyAnswered ? Math.ceil(Math.max(0, this.session.timeLeftSec)) : ROUND_DURATION_SEC,
@@ -2174,12 +1899,12 @@
                 </div>
               </div>
 
-              <!-- 4 кнопки ответа (без дублирования) -->
+              <!-- 4 кнопки ответа (перемешаны Фишером — Йейтсом, без дублирования) -->
               <div id="answer-buttons-list" class="flex flex-col gap-2">
                 ${this.session.options.map((opt) => `
                   <button
                     type="button"
-                    data-song-id="${opt.id}"
+                    data-song-id="${escapeHtml(opt.id)}"
                     class="answer-option-btn vintage-btn w-full rounded-[12px] py-2.5 px-4 text-center flex flex-col items-center justify-center relative"
                   >
                     <span class="font-serif font-bold text-[18.5px] leading-snug">${escapeHtml(opt.title)}</span>
@@ -2220,8 +1945,7 @@
 
         applyAudioPostAnswerUI() {
           const song = this.session.queue[this.session.index];
-          const lang = State.data.lang;
-          const card = song.card[lang] || song.card.ru;
+          const card = getLocalizedCard(song, State.data.lang);
 
           const stage = document.getElementById('sleeve-stage');
           if (stage) {
@@ -2274,6 +1998,10 @@
         },
 
         buildCulturalCardHtml(card) {
+          const wordLine = card.wordOfDay && card.wordOfDay.word
+            ? `${escapeHtml(card.wordOfDay.word)}${card.wordOfDay.meaning ? ' — ' + escapeHtml(card.wordOfDay.meaning) : ''}`
+            : '';
+
           return `
             <section class="vintage-card relative rounded-[14px] px-4 py-4 overflow-hidden text-center">
               ${renderCornerOrnaments()}
@@ -2284,21 +2012,25 @@
 
                 ${CARD_MINI_DIVIDER}
 
-                <p class="text-[14.5px] font-bold text-[#26211C] leading-snug px-1">
-                  ${escapeHtml(card.origin)}
-                </p>
-                <p class="text-[13.5px] text-[#26211C]/85 mt-1 leading-snug px-1">
-                  ${t('instrumentsLabel')}: ${escapeHtml(card.instruments)}
-                </p>
+                ${card.origin ? `
+                  <p class="text-[14.5px] font-bold text-[#26211C] leading-snug px-1">
+                    ${escapeHtml(card.origin)}
+                  </p>
+                ` : ''}
 
-                <div class="mt-3 mx-1 rounded-[10px] bg-[#E4A84B] border border-[#2B2520]/25 px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
-                  <div class="font-serif font-bold text-[16px] text-[#26211C] leading-snug">
-                    ${t('wordOfDayLabel')}: ${escapeHtml(card.wordOfDay.word)}
+                ${card.instruments ? `
+                  <p class="text-[13.5px] text-[#26211C]/85 mt-1 leading-snug px-1">
+                    ${t('instrumentsLabel')}: ${escapeHtml(card.instruments)}
+                  </p>
+                ` : ''}
+
+                ${wordLine ? `
+                  <div class="mt-3 mx-1 rounded-[10px] bg-[#E4A84B] border border-[#2B2520]/25 px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+                    <div class="font-serif font-bold text-[15.5px] text-[#26211C] leading-snug">
+                      ${t('wordOfDayLabel')}: ${wordLine}
+                    </div>
                   </div>
-                  <div class="text-[13.5px] text-[#26211C]/90 mt-0.5 leading-snug">
-                    ${escapeHtml(card.wordOfDay.meaning)}
-                  </div>
-                </div>
+                ` : ''}
 
                 ${CARD_MINI_DIVIDER}
               </div>
@@ -2310,11 +2042,12 @@
         renderSilentGame() {
           const container = document.getElementById('screen-container');
           const song = this.session.queue[this.session.index];
-          const card = song.card[State.data.lang] || song.card.ru;
+          const card = getLocalizedCard(song, State.data.lang);
           const lq = song.lyricQuestion;
           const isAnswered = this.session.answered;
           const isLast = this.session.index + 1 >= this.session.queue.length;
           const progressPct = ((this.session.index + (isAnswered ? 1 : 0)) / this.session.queue.length) * 100;
+          const totalSilentAvailable = getSilentTracks().length;
 
           const blankHtml = isAnswered
             ? `<span class="inline-block px-2 py-0.5 rounded-md bg-[#2E4A3E] text-[#F8F1E3] font-bold not-italic">${escapeHtml(lq.answer)}</span>`
@@ -2349,6 +2082,9 @@
               <div class="text-center mb-3">
                 <h1 class="font-serif font-bold text-[26px] leading-tight text-[#26211C]">${t('silentTitle')}</h1>
                 <p class="font-serif text-[14px] text-[#26211C]/80 mt-0.5">${t('silentSub')}</p>
+                ${totalSilentAvailable < ERA_ROUND_SIZE ? `
+                  <p class="text-xs font-bold text-[#B85A3A] mt-1">${t('silentCountNote')} ${totalSilentAvailable}</p>
+                ` : ''}
               </div>
 
               <section class="vintage-card relative rounded-[14px] px-5 py-5 mb-3.5 overflow-hidden text-center">
@@ -2449,10 +2185,11 @@
                     <div class="text-xs font-bold uppercase tracking-wider text-[#26211C]/65 text-center mb-2">${t('summaryWords')}</div>
                     <div class="flex flex-col gap-1.5">
                       ${this.session.queue.map((s) => {
-                        const c = s.card[lang] || s.card.ru;
+                        const c = getLocalizedCard(s, lang);
+                        if (!c.wordOfDay.word) return '';
                         return `
                           <div class="rounded-lg bg-[#E4A84B]/45 border border-[#2B2520]/20 px-3 py-1.5 text-[14px] text-[#26211C] text-center">
-                            <span class="font-serif font-bold">${escapeHtml(c.wordOfDay.word)}</span> — ${escapeHtml(c.wordOfDay.meaning)}
+                            <span class="font-serif font-bold">${escapeHtml(c.wordOfDay.word)}</span>${c.wordOfDay.meaning ? ' — ' + escapeHtml(c.wordOfDay.meaning) : ''}
                           </div>
                         `;
                       }).join('')}
@@ -2611,7 +2348,7 @@
           const acc = State.data.totalQuestions > 0
             ? Math.round((State.data.correctAnswers / State.data.totalQuestions) * 100)
             : 0;
-          const learnedSongs = TRACKS.filter((s) => State.data.learnedWordIds.includes(s.id));
+          const learnedSongs = DB_TRACKS.filter((s) => State.data.learnedWordIds.includes(s.id));
 
           container.innerHTML = `
             <div class="flex flex-col gap-3.5 pt-1 pb-2 animate-fade-up">
@@ -2660,7 +2397,7 @@
                   <div class="text-xs font-bold text-[#26211C]/75 mt-1">${t('profileStatsAcc')}</div>
                 </div>
                 <div class="vintage-card rounded-[12px] p-3 text-center">
-                  <div class="font-serif font-bold text-[24px] text-[#2E4A3E] leading-none">${learnedSongs.length}/${TRACKS.length}</div>
+                  <div class="font-serif font-bold text-[24px] text-[#2E4A3E] leading-none">${learnedSongs.length}/${DB_TRACKS.length}</div>
                   <div class="text-xs font-bold text-[#26211C]/75 mt-1">${t('profileStatsWords')}</div>
                 </div>
               </div>
@@ -2697,13 +2434,13 @@
                   : `<div class="text-xs text-[#26211C]/65 mb-2.5">${t('profileDictHint')}</div>
                      <div class="flex flex-col gap-1.5">
                       ${learnedSongs.map((s) => {
-                        const c = s.card[lang] || s.card.ru;
+                        const c = getLocalizedCard(s, lang);
                         const isPlaying = this.previewSongId === s.id;
                         return `
-                          <button type="button" data-preview-song="${s.id}" class="dict-play-btn w-full text-left rounded-lg bg-[#E4A84B]/45 hover:bg-[#E4A84B]/60 border border-[#2B2520]/25 px-3 py-2 flex items-center justify-between gap-2 active:scale-[0.99] transition-all">
+                          <button type="button" data-preview-song="${escapeHtml(s.id)}" class="dict-play-btn w-full text-left rounded-lg bg-[#E4A84B]/45 hover:bg-[#E4A84B]/60 border border-[#2B2520]/25 px-3 py-2 flex items-center justify-between gap-2 active:scale-[0.99] transition-all">
                             <div class="min-w-0">
                               <div class="font-serif font-bold text-[14.5px] text-[#26211C] leading-snug">${escapeHtml(c.wordOfDay.word)}</div>
-                              <div class="text-[12.5px] text-[#26211C]/85 leading-snug">${escapeHtml(c.wordOfDay.meaning)}</div>
+                              ${c.wordOfDay.meaning ? `<div class="text-[12.5px] text-[#26211C]/85 leading-snug">${escapeHtml(c.wordOfDay.meaning)}</div>` : ''}
                               <div class="text-[11px] font-bold text-[#26211C]/65 truncate mt-0.5">${escapeHtml(s.title)} • ${escapeHtml(s.artist)}</div>
                             </div>
                             <span class="dict-icon w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-[#2B2520]/30 ${isPlaying ? 'bg-[#2E4A3E] text-[#F8F1E3]' : 'bg-[#F8F1E3] text-[#2E4A3E]'}">
@@ -2760,7 +2497,7 @@
           document.querySelectorAll('.dict-play-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
               const sid = btn.getAttribute('data-preview-song');
-              const songObj = TRACKS.find((x) => x.id === sid);
+              const songObj = DB_TRACKS.find((x) => x.id === sid);
               if (!songObj) return;
               TelegramBridge.haptic('light');
               if (this.previewSongId === sid) {
@@ -2820,4 +2557,3 @@
   </script>
 </body>
 </html>
-```
