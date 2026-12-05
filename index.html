@@ -8,6 +8,9 @@
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <!-- Google Fonts: PT Serif (400, 700, 400 italic) & PT Sans (400, 700) с полной поддержкой башкирских и татарских букв -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -112,6 +115,19 @@
     .vintage-terracotta-btn:active {
       transform: translateY(2px);
       box-shadow: 0 1px 0 rgba(95, 40, 22, 0.35);
+    }
+
+    .vintage-pine-btn {
+      background-color: var(--accent-pine);
+      color: var(--bg-card);
+      border: 1.5px solid #1F352C;
+      box-shadow: 0 3px 0 rgba(31, 53, 44, 0.35), 0 5px 12px rgba(46, 74, 62, 0.2);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+
+    .vintage-pine-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(31, 53, 44, 0.35);
     }
 
     /* Состояния кнопок ответа после выбора */
@@ -229,6 +245,10 @@
       animation-play-state: paused;
     }
 
+    .vintage-loader-spin {
+      animation: spinVinyl 2.2s linear infinite;
+    }
+
     /* Мини-эквалайзер для кнопки «Повтор» во время звучания */
     @keyframes eqBar {
       0%, 100% { transform: scaleY(0.35); }
@@ -284,7 +304,7 @@
               <rect x="25" y="25" width="14" height="14" stroke="#B85A3A" stroke-width="3" fill="#F3E9D6"/>
               <rect x="29.5" y="29.5" width="5" height="5" fill="#2E4A3E"/>
               <rect x="29.5" y="3" width="5" height="4" fill="#E4A84B"/>
-              <rect x="htm" y="57" width="5" height="4" fill="#E4A84B"/>
+              <rect x="29.5" y="57" width="5" height="4" fill="#E4A84B"/>
               <rect x="3" y="29.5" width="4" height="5" fill="#E4A84B"/>
               <rect x="57" y="29.5" width="4" height="5" fill="#E4A84B"/>
             </g>
@@ -367,8 +387,17 @@
       'use strict';
 
       /* =========================================================================
-         1. ПОДКЛЮЧЕНИЕ РЕАЛЬНОЙ БАЗЫ ИЗ tracks.js
+         1. КОНФИГУРАЦИЯ SUPABASE, ССЫЛКА БОТА И БАЗА ТРЕКОВ
          ========================================================================= */
+      const SUPABASE_URL = 'https://zgsgwobttxgnqgfnnpmv.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_ZJSIA7Y5bjAcurpbawBehQ_vHK_bA4W';
+      const BOT_SHARE_URL = 'https://t.me/ЮЗЕРНЕЙМ_ТВОЕГО_БОТА';
+
+      const supabaseClient =
+        window.supabase && typeof window.supabase.createClient === 'function'
+          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+          : null;
+
       const DB_TRACKS = (typeof TRACKS !== 'undefined' && Array.isArray(TRACKS)) ? TRACKS : [];
 
       /* =========================================================================
@@ -412,6 +441,9 @@
           summaryEarned: 'Набрано очков',
           summaryAccuracy: 'Угадано песен',
           summaryWords: 'Слова этого раунда',
+          shareTelegram: 'Поделиться в Telegram',
+          shareDailyText: 'Угадал {correct} из {total} в Треке дня ({points} очков) {squares}. Попробуй обогнать меня в башкирско-татарской викторине!',
+          shareModeText: 'Угадал {correct} из {total} ({points} очков) {squares} в башкирско-татарской музыкальной викторине! Попробуй обогнать меня!',
           playAgain: 'Сыграть ещё',
           toMenu: 'В главное меню',
           lbTitle: 'Таблица лидеров',
@@ -419,6 +451,10 @@
           lbCities: 'Топ городов',
           lbPlayers: 'игроков',
           lbYou: 'Вы',
+          lbLoading: 'Загружаем рейтинг…',
+          lbEmpty: 'В рейтинге пока пусто. Сыграйте первый раунд и возглавьте таблицу!',
+          lbError: 'Не удалось загрузить рейтинг. Проверьте подключение к интернету.',
+          lbRetry: 'Обновить',
           profileTitle: 'Ваш профиль',
           profileNameLabel: 'Имя игрока',
           profileNamePlaceholder: 'Введите имя',
@@ -434,14 +470,14 @@
           profileDictEmpty: 'Сыграйте хотя бы один раунд, чтобы открыть первые башкирские и татарские слова.',
           profileSoundLabel: 'Звук песен',
           profileResetBtn: 'Сбросить прогресс',
-          modalResetTitle: 'Сбросить прогресс?',
-          modalResetDesc: 'Ваши очки, статистика и открытый словарь будут обнулены. Город и язык сохранятся.',
+          modalResetTitle: 'Сбросить локальный прогресс?',
+          modalResetDesc: 'Локальная статистика и открытый словарь будут очищены. Город и язык сохранятся.',
           modalCancel: 'Отмена',
           modalConfirm: 'Сбросить',
           toastCitySaved: 'Город сохранён:',
           toastNameSaved: 'Имя обновлено',
           toastResetDone: 'Прогресс сброшен',
-          defaultPlayerName: 'Меломан',
+          defaultGuestName: 'Гость',
           rankLabel: 'Звание',
           ranks: ['Слушатель', 'Любитель моң', 'Знаток эстрады', 'Хранитель традиций'],
           audioLoadError: 'Не удалось загрузить аудиофайл',
@@ -484,6 +520,9 @@
           summaryEarned: 'Йыйылған мәрәй',
           summaryAccuracy: 'Дөрөҫ яуаптар',
           summaryWords: 'Был раунд һүҙҙәре',
+          shareTelegram: 'Telegram-да уртаҡлашырға',
+          shareDailyText: 'Көн йырында {total}-тән {correct} йыр таныным ({points} мәрәй) {squares}. Башҡорт-татар музыка викторинаһында мине уҙып ҡара!',
+          shareModeText: 'Башҡорт-татар музыка викторинаһында {total}-тән {correct} йыр таныным ({points} мәрәй) {squares}! Мине уҙып ҡара!',
           playAgain: 'Тағы уйнарға',
           toMenu: 'Төп менюға',
           lbTitle: 'Лидерҙар таҡтаһы',
@@ -491,6 +530,10 @@
           lbCities: 'Ҡалалар тобы',
           lbPlayers: 'уйынсы',
           lbYou: 'Һеҙ',
+          lbLoading: 'Рейтинг йөкләнә…',
+          lbEmpty: 'Рейтингта әлегә буш. Беренсе раундты уйнап лидер булығыҙ!',
+          lbError: 'Рейтинг йөкләнмәне. Интернет тоташыуын тикшерегеҙ.',
+          lbRetry: 'Яңыртырға',
           profileTitle: 'Һеҙҙең профиль',
           profileNameLabel: 'Уйынсы исеме',
           profileNamePlaceholder: 'Исемегеҙҙе яҙығыҙ',
@@ -506,14 +549,14 @@
           profileDictEmpty: 'Тәүге башҡорт һәм татар һүҙҙәрен асыу өсөн бер раунд уйнап ҡарағыҙ.',
           profileSoundLabel: 'Йырҙар тауышы',
           profileResetBtn: 'Һөҙөмтәләрҙе таҙартырға',
-          modalResetTitle: 'Прогресты юйырғамы?',
-          modalResetDesc: 'Мәрәйҙәр, статистика һәм һүҙлек таҙартыласаҡ. Ҡала һәм тел һаҡлана.',
+          modalResetTitle: 'Локаль прогресты юйырғамы?',
+          modalResetDesc: 'Локаль статистика һәм һүҙлек таҙартыласаҡ. Ҡала һәм тел һаҡлана.',
           modalCancel: 'Баш тартыу',
           modalConfirm: 'Юйырға',
           toastCitySaved: 'Ҡала һаҡланды:',
           toastNameSaved: 'Исем яңыртылды',
           toastResetDone: 'Прогресс таҙартылды',
-          defaultPlayerName: 'Моң һөйөүсе',
+          defaultGuestName: 'Ҡунаҡ',
           rankLabel: 'Дәрәжә',
           ranks: ['Тыңлаусы', 'Моң һөйөүсе', 'Эстрада белгесе', 'Йола һаҡлаусы'],
           audioLoadError: 'Аудиофайл йөкләнмәне',
@@ -556,6 +599,9 @@
           summaryEarned: 'Җыелган балл',
           summaryAccuracy: 'Дөрес җаваплар',
           summaryWords: 'Бу раунд сүзләре',
+          shareTelegram: 'Telegram-да уртаклашырга',
+          shareDailyText: 'Көн җырында {total}-тән {correct} җыр таныдым ({points} балл) {squares}. Башкорт-татар музыка викторинасында мине узып кара!',
+          shareModeText: 'Башкорт-татар музыка викторинасында {total}-тән {correct} җыр таныдым ({points} балл) {squares}! Мине узып кара!',
           playAgain: 'Тагын уйнарга',
           toMenu: 'Төп менюга',
           lbTitle: 'Лидерлар таблицасы',
@@ -563,6 +609,10 @@
           lbCities: 'Шәһәрләр тобы',
           lbPlayers: 'уенчы',
           lbYou: 'Сез',
+          lbLoading: 'Рейтинг йөкләнә…',
+          lbEmpty: 'Рейтингта әлегә буш. Беренче раундны уйнап лидер булыгыз!',
+          lbError: 'Рейтинг йөкләнмәде. Интернет тоташуын тикшерегез.',
+          lbRetry: 'Яңартырга',
           profileTitle: 'Сезнең профиль',
           profileNameLabel: 'Уенчы исеме',
           profileNamePlaceholder: 'Исемегезне языгыз',
@@ -578,14 +628,14 @@
           profileDictEmpty: 'Беренче башкорт һәм татар сүзләрен ачу өчен бер раунд уйнап карагыз.',
           profileSoundLabel: 'Җырлар тавышы',
           profileResetBtn: 'Нәтиҗәләрне бетерергә',
-          modalResetTitle: 'Прогрессны бетерергәме?',
-          modalResetDesc: 'Баллар, статистика һәм сүзлек чистартылачак. Шәһәр һәм тел саклана.',
+          modalResetTitle: 'Локаль прогрессны бетерергәме?',
+          modalResetDesc: 'Локаль статистика һәм сүзлек чистартылачак. Шәһәр һәм тел саклана.',
           modalCancel: 'Кире кагу',
           modalConfirm: 'Бетерергә',
           toastCitySaved: 'Шәһәр сакланды:',
           toastNameSaved: 'Исем яңартылды',
           toastResetDone: 'Прогресс чистартылды',
-          defaultPlayerName: 'Моң яратучы',
+          defaultGuestName: 'Кунак',
           rankLabel: 'Дәрәжә',
           ranks: ['Тыңлаучы', 'Моң сөюче', 'Эстрада белгече', 'Гореф-гадәт саклаучы'],
           audioLoadError: 'Аудиофайл йөкләнмәде',
@@ -594,26 +644,43 @@
       };
 
       /* =========================================================================
-         3. ГОРОДА, ТЕСТОВЫЙ РЕЙТИНГ И СООТВЕТСТВИЕ ЭПОХ ИЗ tracks.js
+         3. ГОРОДА И СООТВЕТСТВИЕ ЭПОХ ИЗ tracks.js
          ========================================================================= */
       const CITIES = [
-        { id: 'ufa', name: { ru: 'Уфа', ba: 'Өфө', tt: 'Уфа' }, baseScore: 18420, players: 412 },
-        { id: 'kazan', name: { ru: 'Казань', ba: 'Ҡазан', tt: 'Казан' }, baseScore: 17950, players: 398 },
-        { id: 'sterlitamak', name: { ru: 'Стерлитамак', ba: 'Стәрлетамаҡ', tt: 'Стәрлетамак' }, baseScore: 11280, players: 214 },
-        { id: 'baymak', name: { ru: 'Баймак', ba: 'Баймаҡ', tt: 'Баймак' }, baseScore: 9640, players: 168 },
-        { id: 'chelny', name: { ru: 'Набережные Челны', ba: 'Яр Саллы', tt: 'Яр Чаллы' }, baseScore: 12890, players: 245 },
+        { id: 'ufa', canonical: 'Уфа', name: { ru: 'Уфа', ba: 'Өфө', tt: 'Уфа' } },
+        { id: 'kazan', canonical: 'Казань', name: { ru: 'Казань', ba: 'Ҡазан', tt: 'Казан' } },
+        { id: 'sterlitamak', canonical: 'Стерлитамак', name: { ru: 'Стерлитамак', ba: 'Стәрлетамаҡ', tt: 'Стәрлетамак' } },
+        { id: 'baymak', canonical: 'Баймак', name: { ru: 'Баймак', ba: 'Баймаҡ', tt: 'Баймак' } },
+        { id: 'sibay', canonical: 'Сибай', name: { ru: 'Сибай', ba: 'Сибай', tt: 'Сибай' } },
+        { id: 'neftekamsk', canonical: 'Нефтекамск', name: { ru: 'Нефтекамск', ba: 'Нефтекама', tt: 'Нефтекама' } },
+        { id: 'salavat', canonical: 'Салават', name: { ru: 'Салават', ba: 'Салауат', tt: 'Салават' } },
+        { id: 'chelny', canonical: 'Набережные Челны', name: { ru: 'Набережные Челны', ba: 'Яр Саллы', tt: 'Яр Чаллы' } },
+        { id: 'almetyevsk', canonical: 'Альметьевск', name: { ru: 'Альметьевск', ba: 'Әлмәт', tt: 'Әлмәт' } },
+        { id: 'other', canonical: 'Другой', name: { ru: 'Другой', ba: 'Башҡа', tt: 'Башка' } },
       ];
 
-      const MOCK_PLAYERS = [
-        { name: 'Айгуль С.', cityId: 'ufa', score: 2140 },
-        { name: 'Тимур Г.', cityId: 'kazan', score: 1890 },
-        { name: 'Салават Х.', cityId: 'baymak', score: 1620 },
-        { name: 'Лилия М.', cityId: 'chelny', score: 1340 },
-        { name: 'Рамиль К.', cityId: 'sterlitamak', score: 980 },
-        { name: 'Гульнара Б.', cityId: 'ufa', score: 740 },
-        { name: 'Ильдар Ф.', cityId: 'kazan', score: 520 },
-        { name: 'Динара А.', cityId: 'sterlitamak', score: 310 },
-      ];
+      function getCityObjById(cityId) {
+        return CITIES.find((c) => c.id === cityId) || CITIES[0];
+      }
+
+      function getCityObjByName(rawCity) {
+        if (!rawCity) return null;
+        const norm = String(rawCity).trim().toLowerCase();
+        return CITIES.find(
+          (c) =>
+            c.id === norm ||
+            c.canonical.toLowerCase() === norm ||
+            c.name.ru.toLowerCase() === norm ||
+            c.name.ba.toLowerCase() === norm ||
+            c.name.tt.toLowerCase() === norm
+        ) || null;
+      }
+
+      function localizeCityName(rawOrId, lang) {
+        const found = getCityObjByName(rawOrId);
+        if (found) return found.name[lang] || found.name.ru;
+        return rawOrId || CITIES[CITIES.length - 1].name[lang] || 'Другой';
+      }
 
       // Маппинг 4 карточек меню на значения era из tracks.js
       const ERA_GROUPS = {
@@ -644,8 +711,7 @@
         return 'green';
       }
 
-      // Универсальный ридер культурной карточки: поддерживает и формат tracks.js (card.origin[lang]),
-      // и формат card[lang], всегда с запасным откатом на 'ru'
+      // Универсальный ридер культурной карточки: поддерживает формат tracks.js и card[lang] с откатом на 'ru'
       function getLocalizedCard(track, lang) {
         const card = (track && track.card) ? track.card : {};
         const isLangNested = !!(card.ru || card.ba || card.tt) && !card.origin;
@@ -704,12 +770,26 @@
             }
           } catch (err) {}
         },
-        getUserName() {
+        getTelegramUser() {
           try {
-            const u = this.tg && this.tg.initDataUnsafe && this.tg.initDataUnsafe.user;
-            if (u) return [u.first_name, u.last_name].filter(Boolean).join(' ').trim() || u.username || '';
+            const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+            if (u && u.id) {
+              return {
+                id: 'tg_' + String(u.id),
+                firstName: String(u.first_name || u.username || '').trim(),
+              };
+            }
           } catch (e) {}
-          return '';
+          return null;
+        },
+        openShareLink(shareUrl) {
+          try {
+            if (this.tg && typeof this.tg.openTelegramLink === 'function') {
+              this.tg.openTelegramLink(shareUrl);
+              return;
+            }
+          } catch (e) {}
+          window.open(shareUrl, '_blank', 'noopener,noreferrer');
         },
         setBackButton(visible) {
           try {
@@ -731,7 +811,111 @@
       };
 
       /* =========================================================================
-         5. HTML5 AUDIO ПЛЕЕР (РЕАЛЬНЫЕ MP3 + РАЗБЛОКИРОВКА ДЛЯ TELEGRAM + ПРЕДЗАГРУЗКА)
+         5. SUPABASE API (РЕАЛЬНЫЙ РЕЙТИНГ И СОХРАНЕНИЕ ПРОФИЛЯ)
+         ========================================================================= */
+      const SupabaseAPI = {
+        getPayloadIdentity() {
+          const cityObj = getCityObjById(State.data.cityId);
+          return {
+            p_id: State.data.playerId,
+            p_name: State.data.playerName.trim() || 'Гость',
+            p_city: cityObj.canonical,
+          };
+        },
+
+        async syncPlayerFromServer() {
+          if (!supabaseClient || !State.data.playerId) return;
+          try {
+            const { data, error } = await supabaseClient
+              .from('players')
+              .select('id, name, city, score')
+              .eq('id', State.data.playerId)
+              .maybeSingle();
+
+            if (!error && data) {
+              if (typeof data.score === 'number' && data.score > State.data.score) {
+                State.data.score = data.score;
+              }
+              if (data.city) {
+                const matched = getCityObjByName(data.city);
+                if (matched) State.data.cityId = matched.id;
+              }
+              if (data.name && (!State.data.playerName || State.data.playerName === 'Гость')) {
+                State.data.playerName = data.name;
+              }
+              State.save();
+              App.updateHeader();
+            }
+          } catch (e) {}
+        },
+
+        async saveGameResult(points) {
+          if (!supabaseClient) return;
+          const identity = this.getPayloadIdentity();
+          try {
+            const { error } = await supabaseClient.rpc('save_game_result', {
+              p_id: identity.p_id,
+              p_name: identity.p_name,
+              p_city: identity.p_city,
+              p_points: Number(points) || 0,
+            });
+            if (error) {
+              console.warn('Supabase save_game_result error:', error.message);
+            }
+          } catch (e) {
+            console.warn('Supabase save_game_result failed:', e);
+          }
+        },
+
+        async updatePlayerCity() {
+          if (!supabaseClient) return;
+          const identity = this.getPayloadIdentity();
+          try {
+            const { error } = await supabaseClient.rpc('update_player_city', {
+              p_id: identity.p_id,
+              p_name: identity.p_name,
+              p_city: identity.p_city,
+            });
+            if (error) {
+              console.warn('Supabase update_player_city error:', error.message);
+            }
+          } catch (e) {
+            console.warn('Supabase update_player_city failed:', e);
+          }
+        },
+
+        async fetchTopPlayers() {
+          if (!supabaseClient) throw new Error('Supabase client unavailable');
+          const { data, error } = await supabaseClient
+            .from('players')
+            .select('*')
+            .order('score', { ascending: false })
+            .limit(50);
+
+          if (error) throw error;
+          return Array.isArray(data) ? data : [];
+        },
+
+        async fetchCityLeaderboard() {
+          if (!supabaseClient) throw new Error('Supabase client unavailable');
+          const { data, error } = await supabaseClient
+            .from('city_leaderboard')
+            .select('*');
+
+          if (error) throw error;
+          const rows = Array.isArray(data) ? data : [];
+          return rows
+            .map((r) => ({
+              city: r.city ?? r.name ?? r.city_name ?? 'Другой',
+              totalScore: Number(r.total_score ?? r.score ?? r.sum_score ?? r.points ?? 0),
+              playersCount: Number(r.players_count ?? r.player_count ?? r.players ?? r.users_count ?? r.count ?? 0),
+            }))
+            .sort((a, b) => b.totalScore - a.totalScore);
+        },
+      };
+
+      /* =========================================================================
+         6. HTML5 AUDIO ПЛЕЕР (РЕАЛЬНЫЕ MP3 + РАЗБЛОКИРОВКА ДЛЯ TELEGRAM + ПРЕДЗАГРУЗКА)
          ========================================================================= */
       const SILENT_WAV_DATA_URI =
         'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -938,16 +1122,24 @@
       };
 
       /* =========================================================================
-         6. СОСТОЯНИЕ И LOCALSTORAGE
+         7. СОСТОЯНИЕ И LOCALSTORAGE (РЕАЛЬНЫЙ ПРОФИЛЬ TELEGRAM ИЛИ ГОСТЬ)
          ========================================================================= */
-      const STORAGE_KEY = 'bash_tat_music_quiz_v1';
+      const STORAGE_KEY = 'bash_tat_music_quiz_v2';
+
+      function generateGuestId() {
+        const rand = Math.random().toString(36).slice(2, 10);
+        const ts = Date.now().toString(36).slice(-4);
+        return 'guest_' + rand + ts;
+      }
 
       const State = {
         data: {
-          lang: 'ru',
-          score: 780,
-          cityId: 'ufa',
+          playerId: '',
           playerName: '',
+          customNameSet: false,
+          lang: 'ru',
+          score: 0,
+          cityId: 'ufa',
           gamesPlayed: 0,
           totalQuestions: 0,
           correctAnswers: 0,
@@ -964,10 +1156,28 @@
               this.data = Object.assign({}, this.data, parsed);
             }
           } catch (err) {}
-          if (!this.data.playerName) {
-            const tgName = TelegramBridge.getUserName();
-            if (tgName) this.data.playerName = tgName;
+
+          // Проверяем наличие реального пользователя Telegram
+          const tgUser = TelegramBridge.getTelegramUser();
+          if (tgUser) {
+            this.data.playerId = tgUser.id;
+            if (!this.data.customNameSet && tgUser.firstName) {
+              this.data.playerName = tgUser.firstName;
+            }
+          } else {
+            if (!this.data.playerId || !String(this.data.playerId).startsWith('guest_')) {
+              this.data.playerId = generateGuestId();
+            }
+            if (!this.data.playerName) {
+              this.data.playerName = 'Гость';
+            }
           }
+
+          if (!CITIES.some((c) => c.id === this.data.cityId)) {
+            this.data.cityId = 'ufa';
+          }
+
+          this.save();
         },
 
         save() {
@@ -988,7 +1198,7 @@
       };
 
       /* =========================================================================
-         7. ХЕЛПЕРЫ: ФИШЕР — ЙЕЙТС, ХЭШ ДАТЫ YYYY-MM-DD ДЛЯ «ТРЕКА ДНЯ», SVG
+         8. ХЕЛПЕРЫ: ФИШЕР — ЙЕЙТС, ХЭШ ДАТЫ YYYY-MM-DD ДЛЯ «ТРЕКА ДНЯ», SVG
          ========================================================================= */
       function t(key) {
         const pack = I18N[State.data.lang] || I18N.ru;
@@ -1221,7 +1431,7 @@
       }
 
       /* =========================================================================
-         8. КОНТРОЛЛЕР ИГРЫ И НАВИГАЦИИ
+         9. КОНТРОЛЛЕР ИГРЫ И НАВИГАЦИИ
          ========================================================================= */
       const ROUND_DURATION_SEC = 9;
       const RING_RADIUS = 43;
@@ -1231,6 +1441,14 @@
         view: 'home',
         lbTab: 'general',
         previewSongId: null,
+        lbFetchToken: 0,
+
+        lbState: {
+          loading: false,
+          error: false,
+          players: [],
+          cities: [],
+        },
 
         session: {
           mode: 'daily',
@@ -1238,6 +1456,7 @@
           index: 0,
           earnedScore: 0,
           correctCount: 0,
+          results: [],
           answered: false,
           selectedId: null,
           timedOut: false,
@@ -1266,6 +1485,8 @@
           this.updateHeader();
           this.updateBottomNav();
           this.render();
+          // Фоновая синхронизация очков и города игрока с Supabase
+          SupabaseAPI.syncPlayerFromServer();
         },
 
         bindStaticEvents() {
@@ -1284,8 +1505,7 @@
           document.getElementById('btn-score-pill').addEventListener('click', () => {
             TelegramBridge.haptic('light');
             this.stopActiveRound();
-            this.view = 'leaderboard';
-            this.render();
+            this.openLeaderboard();
           });
 
           document.querySelectorAll('#lang-switcher .lang-btn').forEach((btn) => {
@@ -1307,12 +1527,51 @@
               const tab = btn.getAttribute('data-tab');
               TelegramBridge.haptic('light');
               this.stopActiveRound();
-              if (tab === 'play') this.view = 'home';
-              else if (tab === 'leaderboard') this.view = 'leaderboard';
-              else if (tab === 'profile') this.view = 'profile';
-              this.render();
+              if (tab === 'play') {
+                this.view = 'home';
+                this.render();
+              } else if (tab === 'leaderboard') {
+                this.openLeaderboard();
+              } else if (tab === 'profile') {
+                this.view = 'profile';
+                this.render();
+              }
             });
           });
+        },
+
+        openLeaderboard() {
+          this.view = 'leaderboard';
+          this.updateHeader();
+          this.updateBottomNav();
+          this.loadLeaderboardData();
+        },
+
+        async loadLeaderboardData() {
+          const token = ++this.lbFetchToken;
+          this.lbState.loading = true;
+          this.lbState.error = false;
+          this.renderLeaderboard();
+
+          try {
+            if (this.lbTab === 'general') {
+              const players = await SupabaseAPI.fetchTopPlayers();
+              if (token !== this.lbFetchToken || this.view !== 'leaderboard') return;
+              this.lbState.players = players;
+            } else {
+              const cities = await SupabaseAPI.fetchCityLeaderboard();
+              if (token !== this.lbFetchToken || this.view !== 'leaderboard') return;
+              this.lbState.cities = cities;
+            }
+            this.lbState.loading = false;
+            this.lbState.error = false;
+          } catch (err) {
+            if (token !== this.lbFetchToken || this.view !== 'leaderboard') return;
+            this.lbState.loading = false;
+            this.lbState.error = true;
+          }
+
+          this.renderLeaderboard();
         },
 
         updateHeader() {
@@ -1386,6 +1645,8 @@
             }
           } else if (this.view === 'silent-game') {
             this.renderSilentGame();
+          } else if (this.view === 'leaderboard') {
+            this.renderLeaderboard();
           } else {
             this.render();
           }
@@ -1421,6 +1682,7 @@
             index: 0,
             earnedScore: 0,
             correctCount: 0,
+            results: [],
             answered: false,
             selectedId: null,
             timedOut: false,
@@ -1517,6 +1779,7 @@
             index: 0,
             earnedScore: 0,
             correctCount: 0,
+            results: [],
             answered: false,
             selectedId: null,
             timedOut: false,
@@ -1639,6 +1902,7 @@
 
           const currentSong = this.session.queue[this.session.index];
           const isCorrect = !timedOut && selectedSongId === currentSong.id;
+          this.session.results.push(isCorrect);
 
           State.data.totalQuestions += 1;
           if (!State.data.learnedWordIds.includes(currentSong.id)) {
@@ -1672,6 +1936,7 @@
 
           const currentSong = this.session.queue[this.session.index];
           const isCorrect = chosenWord === currentSong.lyricQuestion.answer;
+          this.session.results.push(isCorrect);
 
           State.data.totalQuestions += 1;
           if (!State.data.learnedWordIds.includes(currentSong.id)) {
@@ -1709,13 +1974,35 @@
               State.data.dailyCompletedDate = todayDateStr();
             }
             State.save();
+            // Сохраняем итог раунда в Supabase через RPC
+            SupabaseAPI.saveGameResult(this.session.earnedScore);
             this.view = 'summary';
             this.render();
           }
         },
 
+        shareRoundResult() {
+          TelegramBridge.haptic('medium');
+          const total = this.session.queue.length;
+          const correct = this.session.correctCount;
+          const points = this.session.earnedScore;
+          const squares = this.session.results.length > 0
+            ? this.session.results.map((ok) => (ok ? '🟩' : '🟥')).join('')
+            : '🟩'.repeat(correct) + '🟥'.repeat(Math.max(0, total - correct));
+
+          const template = this.session.mode === 'daily' ? t('shareDailyText') : t('shareModeText');
+          const text = template
+            .replace('{correct}', String(correct))
+            .replace('{total}', String(total))
+            .replace('{points}', String(points))
+            .replace('{squares}', squares);
+
+          const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_SHARE_URL)}&text=${encodeURIComponent(text)}`;
+          TelegramBridge.openShareLink(shareUrl);
+        },
+
         /* =========================================================================
-           9. РЕНДЕРИНГ ЭКРАНОВ
+           10. РЕНДЕРИНГ ЭКРАНОВ
            ========================================================================= */
         render() {
           this.updateHeader();
@@ -2155,6 +2442,9 @@
           const lang = State.data.lang;
           const total = this.session.queue.length;
           const correct = this.session.correctCount;
+          const squaresHtml = this.session.results
+            .map((ok) => `<span class="inline-block w-4 h-4 rounded-[4px] border border-[#2B2520]/40 ${ok ? 'bg-[#2E4A3E]' : 'bg-[#B85A3A]'}"></span>`)
+            .join('');
 
           container.innerHTML = `
             <div class="flex flex-col flex-1 justify-center py-2 animate-fade-up">
@@ -2168,6 +2458,12 @@
                   </div>
 
                   <h1 class="font-serif font-bold text-[26px] text-[#26211C]">${t('summaryTitle')}</h1>
+                  ${this.session.mode === 'daily' ? `
+                    <div class="inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-full bg-[#E4A84B]/45 border border-[#2B2520]/25 text-xs font-bold text-[#26211C]">
+                      ${t('dailyTitle')}
+                    </div>
+                  ` : ''}
+
                   ${CARD_MINI_DIVIDER}
 
                   <div class="grid grid-cols-2 gap-3 my-4">
@@ -2180,6 +2476,12 @@
                       <div class="text-xs font-bold text-[#26211C]/75 mt-1">${t('summaryAccuracy')}</div>
                     </div>
                   </div>
+
+                  ${squaresHtml ? `
+                    <div class="flex items-center justify-center gap-1.5 mb-3">
+                      ${squaresHtml}
+                    </div>
+                  ` : ''}
 
                   <div class="text-left mt-3">
                     <div class="text-xs font-bold uppercase tracking-wider text-[#26211C]/65 text-center mb-2">${t('summaryWords')}</div>
@@ -2199,6 +2501,14 @@
               </section>
 
               <div class="flex flex-col gap-2.5 mt-4">
+                <!-- Кнопка «Поделиться в Telegram» в стиле винтажной карточки -->
+                <button type="button" id="btn-share-telegram" class="vintage-pine-btn w-full rounded-[12px] py-3.5 px-4 font-serif font-bold text-[18px] flex items-center justify-center gap-2.5">
+                  <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21.9 4.6c.3-1.1-.7-2-1.8-1.6L2.7 9.7c-1.2.5-1.2 2.2.1 2.6l4.4 1.4 1.7 5.3c.3 1 1.6 1.2 2.3.5l2.5-2.5 4.5 3.3c.9.7 2.2.2 2.4-.9l1.3-14.8zM9.4 13.6l8.3-5.2-6.6 6.7-.3 2.7-1.4-4.2z"/>
+                  </svg>
+                  <span>${t('shareTelegram')}</span>
+                </button>
+
                 <button type="button" id="btn-play-again" class="vintage-terracotta-btn w-full rounded-[12px] py-3.5 font-serif font-bold text-[19px]">
                   ${t('playAgain')}
                 </button>
@@ -2211,6 +2521,7 @@
             </div>
           `;
 
+          document.getElementById('btn-share-telegram').addEventListener('click', () => this.shareRoundResult());
           document.getElementById('btn-play-again').addEventListener('click', () => {
             if (this.session.mode === 'silent') this.startSilentMode();
             else this.startAudioMode(this.session.mode);
@@ -2218,31 +2529,135 @@
           document.getElementById('btn-summary-home').addEventListener('click', () => this.goHome());
         },
 
-        /* ---- ЭКРАН 5: РЕЙТИНГ ---- */
+        /* ---- ЭКРАН 5: ЖИВОЙ РЕЙТИНГ (SUPABASE) ---- */
         renderLeaderboard() {
           const container = document.getElementById('screen-container');
           const lang = State.data.lang;
-          const userName = State.data.playerName.trim() || t('defaultPlayerName');
+          const myId = State.data.playerId;
+          const myCityCanonical = getCityObjById(State.data.cityId).canonical.toLowerCase();
 
-          const getCityName = (cid) => {
-            const c = CITIES.find((x) => x.id === cid) || CITIES[0];
-            return c.name[lang] || c.name.ru;
-          };
+          let contentHtml = '';
 
-          const allPlayers = MOCK_PLAYERS.map((p) => ({ ...p, isMe: false })).concat([
-            { name: userName, cityId: State.data.cityId, score: State.data.score, isMe: true },
-          ]);
-          allPlayers.sort((a, b) => b.score - a.score);
+          if (this.lbState.loading) {
+            contentHtml = `
+              <div class="vintage-card rounded-[14px] px-5 py-9 text-center flex flex-col items-center justify-center gap-3">
+                <div class="w-12 h-12 rounded-full border-[2px] border-[#2B2520] bg-[#26211C] flex items-center justify-center vintage-loader-spin shadow-md">
+                  <div class="w-5 h-5 rounded-full bg-[#E4A84B] border-2 border-[#F8F1E3] flex items-center justify-center">
+                    <div class="w-1.5 h-1.5 rounded-full bg-[#26211C]"></div>
+                  </div>
+                </div>
+                <div class="font-serif font-bold text-[16px] text-[#26211C]">${t('lbLoading')}</div>
+              </div>
+            `;
+          } else if (this.lbState.error) {
+            contentHtml = `
+              <div class="vintage-card rounded-[14px] px-5 py-7 text-center flex flex-col items-center gap-3">
+                <p class="text-sm font-bold text-[#8C3F26] leading-relaxed">${t('lbError')}</p>
+                <button type="button" id="btn-lb-retry" class="vintage-terracotta-btn rounded-xl px-5 py-2.5 text-sm font-bold">
+                  ${t('lbRetry')}
+                </button>
+              </div>
+            `;
+          } else if (this.lbTab === 'general') {
+            if (this.lbState.players.length === 0) {
+              contentHtml = `
+                <div class="vintage-card rounded-[14px] px-5 py-8 text-center">
+                  <p class="font-serif text-[16px] text-[#26211C]/80 leading-relaxed">${t('lbEmpty')}</p>
+                </div>
+              `;
+            } else {
+              contentHtml = `
+                <div class="flex flex-col gap-2">
+                  ${this.lbState.players.map((p, idx) => {
+                    const rank = idx + 1;
+                    const isMe = String(p.id) === String(myId);
+                    const badgeBg = rank === 1 ? 'bg-[#E4A84B] text-[#26211C]' : rank === 2 ? 'bg-[#D6CCB8] text-[#26211C]' : rank === 3 ? 'bg-[#B85A3A] text-[#F8F1E3]' : 'bg-[#F3E9D6] text-[#26211C]';
+                    const displayName = (p.name && String(p.name).trim()) ? p.name : t('defaultGuestName');
+                    const displayCity = localizeCityName(p.city, lang);
+                    const displayScore = Number(p.score || 0);
 
-          const cityRanks = CITIES.map((c) => {
-            const isMyCity = c.id === State.data.cityId;
-            return {
-              ...c,
-              totalScore: c.baseScore + (isMyCity ? State.data.score : 0),
-              totalPlayers: c.players + (isMyCity ? 1 : 0),
-              isMyCity,
-            };
-          }).sort((a, b) => b.totalScore - a.totalScore);
+                    return `
+                      <div class="rounded-[12px] px-3.5 py-2.5 border-[1.5px] border-[#2B2520] flex items-center justify-between gap-3 ${
+                        isMe
+                          ? 'bg-[#2E4A3E] text-[#F8F1E3] shadow-[0_3px_0_rgba(31,53,44,0.3)]'
+                          : 'bg-[#F8F1E3] text-[#26211C] shadow-[0_2px_0_rgba(43,37,32,0.12)]'
+                      }">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <span class="w-7 h-7 rounded-full ${badgeBg} border border-[#2B2520]/40 flex items-center justify-center font-serif font-bold text-sm shrink-0">
+                            ${rank}
+                          </span>
+                          <div class="min-w-0">
+                            <div class="font-serif font-bold text-[16px] leading-tight truncate">
+                              ${escapeHtml(displayName)} ${isMe ? `<span class="text-xs font-sans px-1.5 py-0.5 rounded bg-[#E4A84B] text-[#26211C] ml-1">${t('lbYou')}</span>` : ''}
+                            </div>
+                            <div class="text-xs ${isMe ? 'text-[#F8F1E3]/80' : 'text-[#26211C]/70'} truncate">
+                              ${escapeHtml(displayCity)}
+                            </div>
+                          </div>
+                        </div>
+                        <div class="font-serif font-bold text-[18px] shrink-0 ${isMe ? 'text-[#E4A84B]' : 'text-[#B85A3A]'}">
+                          ${displayScore.toLocaleString('ru-RU')}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `;
+            }
+          } else {
+            if (this.lbState.cities.length === 0) {
+              contentHtml = `
+                <div class="vintage-card rounded-[14px] px-5 py-8 text-center">
+                  <p class="font-serif text-[16px] text-[#26211C]/80 leading-relaxed">${t('lbEmpty')}</p>
+                </div>
+              `;
+            } else {
+              const maxScore = Math.max(1, this.lbState.cities[0].totalScore || 1);
+              contentHtml = `
+                <div class="flex flex-col gap-2">
+                  ${this.lbState.cities.map((c, idx) => {
+                    const rank = idx + 1;
+                    const matchedCity = getCityObjByName(c.city);
+                    const isMyCity = matchedCity
+                      ? matchedCity.id === State.data.cityId
+                      : String(c.city || '').trim().toLowerCase() === myCityCanonical;
+                    const barPct = Math.max(12, Math.round((c.totalScore / maxScore) * 100));
+
+                    return `
+                      <div class="rounded-[12px] px-4 py-3 border-[1.5px] border-[#2B2520] ${
+                        isMyCity
+                          ? 'bg-[#2E4A3E] text-[#F8F1E3] shadow-[0_3px_0_rgba(31,53,44,0.3)]'
+                          : 'bg-[#F8F1E3] text-[#26211C] shadow-[0_2px_0_rgba(43,37,32,0.12)]'
+                      }">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-full ${rank === 1 ? 'bg-[#E4A84B] text-[#26211C]' : 'bg-[#F3E9D6] text-[#26211C]'} border border-[#2B2520]/40 flex items-center justify-center font-serif font-bold text-sm shrink-0">
+                              ${rank}
+                            </span>
+                            <div class="min-w-0">
+                              <div class="font-serif font-bold text-[17px] leading-tight truncate">
+                                ${escapeHtml(localizeCityName(c.city, lang))}
+                                ${isMyCity ? `<span class="text-[11px] font-sans px-1.5 py-0.5 rounded bg-[#E4A84B] text-[#26211C] ml-1">${t('lbYou')}</span>` : ''}
+                              </div>
+                              <div class="text-xs ${isMyCity ? 'text-[#F8F1E3]/80' : 'text-[#26211C]/70'}">
+                                ${c.playersCount} ${t('lbPlayers')}
+                              </div>
+                            </div>
+                          </div>
+                          <div class="font-serif font-bold text-[18px] shrink-0 ${isMyCity ? 'text-[#E4A84B]' : 'text-[#B85A3A]'}">
+                            ${c.totalScore.toLocaleString('ru-RU')}
+                          </div>
+                        </div>
+                        <div class="mt-2 h-1.5 rounded-full ${isMyCity ? 'bg-[#F8F1E3]/20' : 'bg-[#2B2520]/12'} overflow-hidden">
+                          <div class="h-full rounded-full ${isMyCity ? 'bg-[#E4A84B]' : 'bg-[#B85A3A]'}" style="width:${barPct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `;
+            }
+          }
 
           container.innerHTML = `
             <div class="flex flex-col gap-3.5 pt-1 pb-2 animate-fade-up">
@@ -2259,86 +2674,31 @@
                 }">${t('lbCities')}</button>
               </div>
 
-              <div class="flex flex-col gap-2">
-                ${this.lbTab === 'general'
-                  ? allPlayers.map((p, idx) => {
-                      const rank = idx + 1;
-                      const badgeBg = rank === 1 ? 'bg-[#E4A84B] text-[#26211C]' : rank === 2 ? 'bg-[#D6CCB8] text-[#26211C]' : rank === 3 ? 'bg-[#B85A3A] text-[#F8F1E3]' : 'bg-[#F3E9D6] text-[#26211C]';
-                      return `
-                        <div class="rounded-[12px] px-3.5 py-2.5 border-[1.5px] border-[#2B2520] flex items-center justify-between gap-3 ${
-                          p.isMe
-                            ? 'bg-[#2E4A3E] text-[#F8F1E3] shadow-[0_3px_0_rgba(31,53,44,0.3)]'
-                            : 'bg-[#F8F1E3] text-[#26211C] shadow-[0_2px_0_rgba(43,37,32,0.12)]'
-                        }">
-                          <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-7 h-7 rounded-full ${badgeBg} border border-[#2B2520]/40 flex items-center justify-center font-serif font-bold text-sm shrink-0">
-                              ${rank}
-                            </span>
-                            <div class="min-w-0">
-                              <div class="font-serif font-bold text-[16px] leading-tight truncate">
-                                ${escapeHtml(p.name)} ${p.isMe ? `<span class="text-xs font-sans px-1.5 py-0.5 rounded bg-[#E4A84B] text-[#26211C] ml-1">${t('lbYou')}</span>` : ''}
-                              </div>
-                              <div class="text-xs ${p.isMe ? 'text-[#F8F1E3]/80' : 'text-[#26211C]/70'} truncate">
-                                ${escapeHtml(getCityName(p.cityId))}
-                              </div>
-                            </div>
-                          </div>
-                          <div class="font-serif font-bold text-[18px] shrink-0 ${p.isMe ? 'text-[#E4A84B]' : 'text-[#B85A3A]'}">
-                            ${p.score}
-                          </div>
-                        </div>
-                      `;
-                    }).join('')
-                  : cityRanks.map((c, idx) => {
-                      const rank = idx + 1;
-                      const maxScore = cityRanks[0].totalScore || 1;
-                      const barPct = Math.max(18, Math.round((c.totalScore / maxScore) * 100));
-                      return `
-                        <div class="rounded-[12px] px-4 py-3 border-[1.5px] border-[#2B2520] ${
-                          c.isMyCity
-                            ? 'bg-[#2E4A3E] text-[#F8F1E3] shadow-[0_3px_0_rgba(31,53,44,0.3)]'
-                            : 'bg-[#F8F1E3] text-[#26211C] shadow-[0_2px_0_rgba(43,37,32,0.12)]'
-                        }">
-                          <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                              <span class="w-7 h-7 rounded-full ${rank === 1 ? 'bg-[#E4A84B] text-[#26211C]' : 'bg-[#F3E9D6] text-[#26211C]'} border border-[#2B2520]/40 flex items-center justify-center font-serif font-bold text-sm shrink-0">
-                                ${rank}
-                              </span>
-                              <div class="min-w-0">
-                                <div class="font-serif font-bold text-[17px] leading-tight truncate">
-                                  ${escapeHtml(c.name[lang] || c.name.ru)}
-                                  ${c.isMyCity ? `<span class="text-[11px] font-sans px-1.5 py-0.5 rounded bg-[#E4A84B] text-[#26211C] ml-1">${t('lbYou')}</span>` : ''}
-                                </div>
-                                <div class="text-xs ${c.isMyCity ? 'text-[#F8F1E3]/80' : 'text-[#26211C]/70'}">
-                                  ${c.totalPlayers} ${t('lbPlayers')}
-                                </div>
-                              </div>
-                            </div>
-                            <div class="font-serif font-bold text-[18px] shrink-0 ${c.isMyCity ? 'text-[#E4A84B]' : 'text-[#B85A3A]'}">
-                              ${c.totalScore.toLocaleString('ru-RU')}
-                            </div>
-                          </div>
-                          <div class="mt-2 h-1.5 rounded-full ${c.isMyCity ? 'bg-[#F8F1E3]/20' : 'bg-[#2B2520]/12'} overflow-hidden">
-                            <div class="h-full rounded-full ${c.isMyCity ? 'bg-[#E4A84B]' : 'bg-[#B85A3A]'}" style="width:${barPct}%"></div>
-                          </div>
-                        </div>
-                      `;
-                    }).join('')
-                }
-              </div>
+              ${contentHtml}
             </div>
           `;
 
           document.getElementById('tab-lb-general').addEventListener('click', () => {
+            if (this.lbTab === 'general' && !this.lbState.error) return;
             TelegramBridge.haptic('light');
             this.lbTab = 'general';
-            this.renderLeaderboard();
+            this.loadLeaderboardData();
           });
+
           document.getElementById('tab-lb-cities').addEventListener('click', () => {
+            if (this.lbTab === 'cities' && !this.lbState.error) return;
             TelegramBridge.haptic('light');
             this.lbTab = 'cities';
-            this.renderLeaderboard();
+            this.loadLeaderboardData();
           });
+
+          const retryBtn = document.getElementById('btn-lb-retry');
+          if (retryBtn) {
+            retryBtn.addEventListener('click', () => {
+              TelegramBridge.haptic('light');
+              this.loadLeaderboardData();
+            });
+          }
         },
 
         /* ---- ЭКРАН 6: ПРОФИЛЬ ---- */
@@ -2413,7 +2773,7 @@
                       <button
                         type="button"
                         data-city-id="${c.id}"
-                        class="city-select-btn px-3.5 py-2 rounded-xl text-sm font-bold border-[1.5px] transition-all active:scale-95 ${
+                        class="city-select-btn px-3 py-1.5 rounded-xl text-sm font-bold border-[1.5px] transition-all active:scale-95 ${
                           active
                             ? 'bg-[#2E4A3E] text-[#F8F1E3] border-[#1F352C] shadow-[0_2px_0_rgba(31,53,44,0.3)]'
                             : 'bg-[#F3E9D6] text-[#26211C] border-[#2B2520]'
@@ -2476,8 +2836,11 @@
           `;
 
           document.getElementById('btn-save-name').addEventListener('click', () => {
-            State.data.playerName = document.getElementById('input-player-name').value.trim();
+            const val = document.getElementById('input-player-name').value.trim();
+            State.data.playerName = val || 'Гость';
+            State.data.customNameSet = Boolean(val);
             State.save();
+            SupabaseAPI.updatePlayerCity();
             TelegramBridge.haptic('success');
             showToast(t('toastNameSaved'), 'pine');
           });
@@ -2487,9 +2850,10 @@
               const cid = btn.getAttribute('data-city-id');
               State.data.cityId = cid;
               State.save();
-              const cityObj = CITIES.find((x) => x.id === cid);
+              SupabaseAPI.updatePlayerCity();
+              const cityObj = getCityObjById(cid);
               TelegramBridge.haptic('light');
-              showToast(`${t('toastCitySaved')} ${cityObj ? (cityObj.name[lang] || cityObj.name.ru) : ''}`, 'pine');
+              showToast(`${t('toastCitySaved')} ${cityObj.name[lang] || cityObj.name.ru}`, 'pine');
               this.renderProfile();
             });
           });
